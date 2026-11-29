@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Welcome | PlantCare</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+
+<body>
+
+<div class="welcome-container">
+
+    <div class="welcome-image">
+        <div class="image-overlay">
+            <h1>Bring Nature Closer. 🌿</h1>
+            <p>
+                Nurture your plants, build healthy habits
+                and create your own little green paradise.
+            </p>
+        </div>
+    </div>
+
+    <div class="welcome-content">
+
+        <div class="auth-logo">🌿 PlantCare</div>
+
+        <div class="welcome-text">
+            <span class="eyebrow">YOUR PERSONAL PLANT COMPANION</span>
+
+            <h1>Every plant deserves a little love.</h1>
+
+            <p>
+                Keep your plants happy and healthy with
+                personalized care schedules and timely reminders.
+            </p>
+
+            <a href="{{ url_for('signup') }}" class="primary-btn">
+                Create an Account →
+            </a>
+
+            <a href="{{ url_for('login') }}" class="secondary-btn">
+                Sign In
+            </a>
+
+            <p class="welcome-footer">
+                Made with 💚 for every plant lover.
+            </p>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

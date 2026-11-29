@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Plant Details | PlantCare</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .detail-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 25px;
+        }
+
+        .back-link {
+            color: #397653;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .detail-header {
+            margin: 25px 0;
+        }
+
+        .detail-header h1 {
+            font-size: 32px;
+            color: #294b37;
+        }
+
+        .detail-main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .plant-photo {
+            min-height: 350px;
+            background: #eaf3eb;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 110px;
+        }
+
+        .detail-card {
+            background: white;
+            border: 1px solid #e8eee7;
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .detail-card h2 {
+            color: #315e43;
+            margin-bottom: 20px;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #edf1ec;
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-item span:first-child {
+            color: #87958b;
+        }
+
+        .detail-item strong {
+            color: #315e43;
+            text-align: right;
+        }
+
+        .health-label {
+            color: #397653;
+            background: #eaf5eb;
+            padding: 8px 14px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        @media(max-width: 700px) {
+            .detail-main {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="detail-container">
+
+    <a href="{{ url_for('dashboard') }}" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+    <div class="detail-header">
+        <p>YOUR LITTLE GREEN SPACE 🌿</p>
+        <h1>{{ plant.name }}</h1>
+        <p>{{ plant.plant_type }}</p>
+    </div>
+
+    <div class="detail-main">
+
+        <div>
+            <div class="plant-photo">
+                {{ plant.emoji or '🌿' }}
+            </div>
+
+            <div class="detail-card">
+                <h2>🌱 Plant Overview</h2>
+
+                <div class="detail-item">
+                    <span>Plant Name</span>
+                    <strong>{{ plant.name }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Plant Type</span>
+                    <strong>{{ plant.plant_type }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Plant Health</span>
+                    <strong class="health-label">
+                        {{ plant.health }}
+                    </strong>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="detail-card">
+                <h2>💧 Watering Information</h2>
+
+                <div class="detail-item">
+                    <span>Watering Schedule</span>
+                    <strong>{{ plant.water }}</strong>
+                </div>
+            </div>
+
+            <div class="detail-card">
+                <h2>☀️ Growing Requirements</h2>
+
+                <div class="detail-item">
+                    <span>Sunlight</span>
+                    <strong>{{ plant.sunlight or 'Not added yet' }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Soil Type</span>
+                    <strong>{{ plant.soil or 'Not added yet' }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Temperature</span>
+                    <strong>{{ plant.temperature or 'Not added yet' }}</strong>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

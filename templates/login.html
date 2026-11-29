@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | PlantCare</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+
+<body>
+
+<div class="auth-container">
+
+    <div class="auth-brand">
+        <a href="/" class="auth-logo">🌿 PlantCare</a>
+
+        <div>
+            <h1>Your plants missed you!</h1>
+            <p>Let's continue growing together.</p>
+        </div>
+    </div>
+
+    <div class="auth-form-section">
+
+        <div class="auth-form">
+
+            <span class="eyebrow">WELCOME BACK</span>
+
+            <h2>Sign In</h2>
+            <p class="form-subtitle">
+                Enter your details to access your garden.
+            </p>
+
+            {% with messages = get_flashed_messages() %}
+                {% for message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST">
+
+                <label>Email Address</label>
+                <input type="email" name="email"
+                       placeholder="Enter your email" required>
+
+                <label>Password</label>
+                <input type="password" name="password"
+                       placeholder="Enter your password" required>
+
+                <button type="submit" class="primary-btn">
+                    Sign In →
+                </button>
+
+            </form>
+
+            <p class="switch-text">
+                New to PlantCare?
+                <a href="{{ url_for('signup') }}">Create Account</a>
+            </p>
+
+            <a href="/" class="back-link">← Back to Home</a>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

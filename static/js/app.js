@@ -1,0 +1,636 @@
+
+// ==========================================
+// PLANTCARE - MAIN JAVASCRIPT
+// ==========================================
+
+// ==========================================
+// PLANT MODAL
+// ==========================================
+
+const modal = document.getElementById("plant-modal");
+const openButton = document.getElementById("open-modal");
+const closeButton = document.getElementById("close-modal");
+const plantForm = document.getElementById("plant-form");
+const plantsContainer = document.getElementById("plants-container");
+
+let editingPlantId = null;
+
+// Open Add Plant Popup
+if (openButton) {
+    openButton.addEventListener("click", () => {
+        editingPlantId = null;
+        plantForm.reset();
+
+        document.querySelector("#plant-modal .modal-content h2").textContent =
+            "Add a New Plant 🌱";
+
+        plantForm.querySelector(".submit-button").textContent =
+            "Add Plant 🌿";
+
+        modal.classList.add("show");
+    });
+}
+
+// Close Plant Popup
+if (closeButton) {
+    closeButton.addEventListener("click", () => {
+        modal.classList.remove("show");
+    });
+}
+
+if (modal) {
+    modal.addEventListener("click", (event) => {
+        if (event.target === modal) {
+            modal.classList.remove("show");
+        }
+    });
+}
+
+// ==========================================
+// LOAD PLANTS
+// ==========================================
+
+async function loadPlants() {
+    if (!plantsContainer) return;
+
+    try {
+        const response = await fetch("/api/plants");
+
+        if (!response.ok) {
+            throw new Error("Unable to load plants");
+        }
+
+        const plants = await response.json();
+
+        plantsContainer.innerHTML = "";
+
+        const totalPlants = document.getElementById("total-plants");
+
+        if (totalPlants) {
+            totalPlants.textContent = plants.length;
+        }
+
+        if (plants.length === 0) {
+            plantsContainer.innerHTML = `
+                <p class="empty-message">
+                    Your garden is waiting! Add your first plant 🌱
+                </p>
+            `;
+            return;
+        }
+
+        plants.forEach((plant) => {
+            const card = document.createElement("div");
+            card.className = "plant-card";
+            card.style.cursor = "pointer";
+
+            card.addEventListener("click", (event) => {
+                if (event.target.closest("button")) return;
+                window.location.href = `/plant/${plant.id}`;
+            });
+
+            const image = document.createElement("div");
+            image.className = "plant-image";
+
+            if (plant.photo) {
+                const img = document.createElement("img");
+                img.src = `/static/uploads/${encodeURIComponent(plant.photo)}`;
+                img.alt = plant.name;
+                img.style.width = "100%";
+                img.style.height = "100%";
+                img.style.objectFit = "cover";
+                image.appendChild(img);
+            } else {
+                image.textContent = plant.emoji || "🌿";
+            }
+
+            const info = document.createElement("div");
+            info.className = "plant-info";
+
+            const name = document.createElement("h3");
+            name.textContent = plant.name;
+
+            const type = document.createElement("p");
+            type.textContent = plant.plant_type;
+
+            const details = document.createElement("div");
+            details.className = "plant-details";
+
+            const water = document.createElement("span");
+            water.className = "water";
+            water.textContent = "💧 " + plant.water;
+
+            const health = document.createElement("span");
+            health.className = "health";
+            health.textContent = "● " + plant.health;
+
+            const actions = document.createElement("div");
+            actions.className = "plant-actions";
+
+            const editButton = document.createElement("button");
+            editButton.className = "edit-button";
+            editButton.textContent = "Edit";
+
+            editButton.addEventListener("click", () => {
+                editPlant(plant);
+            });
+
+            const deleteButton = document.createElement("button");
+            deleteButton.className = "delete-button";
+            deleteButton.textContent = "Delete";
+
+            deleteButton.addEventListener("click", () => {
+                deletePlant(plant.id);
+            });
+
+            actions.append(editButton, deleteButton);
+            details.append(water, health);
+            info.append(name, type, details, actions);
+            card.append(image, info);
+
+            plantsContainer.appendChild(card);
+        });
+
+    } catch (error) {
+        plantsContainer.textContent =
+            "Unable to load plants. Please refresh.";
+        console.error(error);
+    }
+}
+
+// ==========================================
+// PLANT EMOJI
+// ==========================================
+
+function getPlantEmoji(type) {
+    const emojis = {
+        "Indoor Plant": "🪴",
+        "Outdoor Plant": "🌿",
+        "Flowering Plant": "🌸",
+        "Succulent": "🌵",
+        "Herb": "🌱"
+    };
+
+    return emojis[type] || "🌿";
+}
+
+// ==========================================
+// ADD OR UPDATE PLANT
+// ==========================================
+
+if (plantForm) {
+    plantForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const name = document.getElementById("plant-name").value.trim();
+        const type = document.getElementById("plant-type").value;
+        const water = document.getElementById("plant-water").value;
+
+        if (!name) {
+            alert("Please enter a plant name.");
+            return;
+        }
+
+        const formData = new FormData();
+
+        formData.append("name", name);
+        formData.append("type", type);
+        formData.append("water", water);
+        formData.append(
+            "sunlight",
+            document.getElementById("plant-sunlight").value
+        );
+        formData.append(
+            "soil",
+            document.getElementById("plant-soil").value
+        );
+        formData.append(
+            "temperature",
+            document.getElementById("plant-temperature").value
+        );
+        formData.append("emoji", getPlantEmoji(type));
+
+        const photo = document.getElementById("plant-photo").files[0];
+
+        if (photo) {
+            formData.append("photo", photo);
+        }
+
+        try {
+            let url = "/api/plants";
+            let method = "POST";
+
+            if (editingPlantId !== null) {
+                url = `/api/plants/${editingPlantId}`;
+                method = "PUT";
+            }
+
+            const response = await fetch(url, {
+                method,
+                body: formData
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.error || "Unable to save plant");
+            }
+
+            plantForm.reset();
+            modal.classList.remove("show");
+            editingPlantId = null;
+
+            await loadPlants();
+
+        } catch (error) {
+            alert(error.message);
+            console.error(error);
+        }
+    });
+}
+
+// ==========================================
+// EDIT PLANT
+// ==========================================
+
+function editPlant(plant) {
+    editingPlantId = plant.id;
+
+    document.getElementById("plant-name").value = plant.name;
+    document.getElementById("plant-type").value = plant.plant_type;
+    document.getElementById("plant-water").value = plant.water;
+
+    document.getElementById("plant-sunlight").value =
+        plant.sunlight || "Indirect sunlight";
+
+    document.getElementById("plant-soil").value =
+        plant.soil || "";
+
+    document.getElementById("plant-temperature").value =
+        plant.temperature || "";
+
+    document.querySelector("#plant-modal .modal-content h2").textContent =
+        "Edit Plant 🌿";
+
+    plantForm.querySelector(".submit-button").textContent =
+        "Save Changes";
+
+    modal.classList.add("show");
+}
+
+// ==========================================
+// DELETE PLANT
+// ==========================================
+
+async function deletePlant(id) {
+    const confirmed = confirm(
+        "Are you sure you want to delete this plant?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+        const response = await fetch(`/api/plants/${id}`, {
+            method: "DELETE"
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to delete plant");
+        }
+
+        await loadPlants();
+
+    } catch (error) {
+        alert("Something went wrong while deleting the plant.");
+        console.error(error);
+    }
+}
+
+// ==========================================
+// REMINDER SYSTEM
+// ==========================================
+
+const reminderModal = document.getElementById("reminder-modal");
+const reminderForm = document.getElementById("reminder-form");
+const openReminderButton = document.getElementById("open-reminder-modal");
+const closeReminderButton = document.getElementById("close-reminder-modal");
+
+if (openReminderButton) {
+    openReminderButton.addEventListener("click", async () => {
+        await loadReminderPlants();
+
+        if (reminderModal) {
+            reminderModal.classList.add("show");
+        }
+    });
+}
+
+if (closeReminderButton) {
+    closeReminderButton.addEventListener("click", () => {
+        reminderModal.classList.remove("show");
+    });
+}
+
+async function loadReminderPlants() {
+    try {
+        const response = await fetch("/api/plants");
+
+        if (!response.ok) {
+            throw new Error("Unable to load plants");
+        }
+
+        const plants = await response.json();
+        const select = document.getElementById("reminder-plant");
+
+        if (!select) return;
+
+        select.innerHTML = '<option value="">Choose a plant</option>';
+
+        plants.forEach((plant) => {
+            const option = document.createElement("option");
+            option.value = plant.id;
+            option.textContent = plant.name;
+            select.appendChild(option);
+        });
+
+    } catch (error) {
+        console.error("Error loading reminder plants:", error);
+    }
+}
+
+// ==========================================
+// LOAD REMINDERS
+// ==========================================
+
+async function loadReminders() {
+    const list = document.getElementById("reminders-list");
+
+    if (!list) return;
+
+    try {
+        const response = await fetch("/api/reminders");
+
+        if (!response.ok) {
+            throw new Error("Unable to load reminders");
+        }
+
+        const reminders = await response.json();
+
+        list.innerHTML = "";
+
+        if (!reminders.length) {
+            list.textContent = "No reminders yet 🌱";
+            return;
+        }
+
+        reminders.forEach((reminder) => {
+            const card = document.createElement("div");
+            card.className = "reminder-card";
+
+            const heading = document.createElement("h3");
+
+            heading.textContent =
+                (reminder.reminder_type === "Watering" ? "💧 " : "🌸 ") +
+                reminder.reminder_type;
+
+            const details = document.createElement("p");
+
+            details.textContent =
+                reminder.plant_name + " | " +
+                reminder.reminder_date + " | " +
+                reminder.reminder_time;
+
+            const status = document.createElement("p");
+
+            status.textContent = reminder.completed
+                ? "Completed ✓"
+                : "Upcoming";
+
+            card.append(heading, details, status);
+
+            if (!reminder.completed) {
+                const button = document.createElement("button");
+                button.textContent = "Mark Completed";
+
+                button.addEventListener("click", async () => {
+                    try {
+                        const result = await fetch(
+                            `/api/reminders/${reminder.id}`,
+                            { method: "PATCH" }
+                        );
+
+                        if (!result.ok) {
+                            throw new Error("Unable to complete reminder");
+                        }
+
+                        await loadReminders();
+
+                    } catch (error) {
+                        alert(error.message);
+                    }
+                });
+
+                card.appendChild(button);
+            }
+
+            list.appendChild(card);
+        });
+
+    } catch (error) {
+        list.textContent = "Unable to load reminders.";
+        console.error(error);
+    }
+}
+
+// ==========================================
+// SAVE REMINDER
+// ==========================================
+
+if (reminderForm) {
+    reminderForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const reminderData = {
+            plant_id: document.getElementById("reminder-plant").value,
+            reminder_type: document.getElementById("reminder-type").value,
+            reminder_date: document.getElementById("reminder-date").value,
+            reminder_time: document.getElementById("reminder-time").value,
+            notes: document.getElementById("reminder-notes").value
+        };
+
+        try {
+            const response = await fetch("/api/reminders", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(reminderData)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.error || "Unable to save reminder");
+            }
+
+            reminderForm.reset();
+            reminderModal.classList.remove("show");
+
+            await loadReminders();
+
+            alert("Reminder saved successfully! 🌱");
+
+        } catch (error) {
+            alert(error.message);
+            console.error(error);
+        }
+    });
+}
+
+// ==========================================
+// PUSH NOTIFICATIONS
+// ==========================================
+
+// Your VAPID PUBLIC key
+const publicKey =
+    "BAPI4ldy0Qa6MFh28UFSrjzOwdbrchuiEXdjKzfI8b2hc0h7d7SIgO3-v2Gh6LApp8dy1ZSurulZPfNZgQDVGyk";
+
+// Convert VAPID key
+function urlBase64ToUint8Array(base64String) {
+    const padding = "=".repeat((4 - base64String.length % 4) % 4);
+
+    const base64 = (base64String + padding)
+        .replace(/-/g, "+")
+        .replace(/_/g, "/");
+
+    const rawData = window.atob(base64);
+
+    return Uint8Array.from(
+        [...rawData].map(char => char.charCodeAt(0))
+    );
+}
+
+// Register Service Worker
+async function registerServiceWorker() {
+    if (!("serviceWorker" in navigator)) {
+        console.log("Service workers are not supported.");
+        return null;
+    }
+
+    try {
+        const registration = await navigator.serviceWorker.register(
+            "/static/service-worker.js"
+        );
+
+        console.log("Service Worker Registered!");
+
+        return registration;
+
+    } catch (error) {
+        console.error("Service Worker registration failed:", error);
+        return null;
+    }
+}
+
+// Create notification button if it is missing
+function createNotificationButton() {
+    let button = document.getElementById("enable-notifications");
+
+    if (button) return button;
+
+    const reminderSection = document.getElementById("care-reminders");
+
+    if (!reminderSection) return null;
+
+    button = document.createElement("button");
+    button.type = "button";
+    button.id = "enable-notifications";
+    button.textContent = "🔔 Enable Notifications";
+
+    reminderSection.insertBefore(
+        button,
+        reminderSection.querySelector("#reminders-list")
+    );
+
+    return button;
+}
+
+// Enable Push Notifications
+async function enablePushNotifications() {
+    try {
+        if (!("Notification" in window)) {
+            alert("Notifications are not supported by this browser.");
+            return;
+        }
+
+        if (!("serviceWorker" in navigator) ||
+            !("PushManager" in window)) {
+            alert("Push notifications are not supported.");
+            return;
+        }
+
+        const permission = await Notification.requestPermission();
+
+        if (permission !== "granted") {
+            alert("Please allow notifications in your browser.");
+            return;
+        }
+
+        const registration = await navigator.serviceWorker.ready;
+
+        let subscription =
+            await registration.pushManager.getSubscription();
+
+        if (!subscription) {
+            subscription = await registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey:
+                    urlBase64ToUint8Array(publicKey)
+            });
+        }
+
+        const response = await fetch("/api/subscribe", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(subscription)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.error || "Unable to save notification subscription"
+            );
+        }
+
+        alert("Push notifications enabled successfully! 🌱");
+
+    } catch (error) {
+        console.error("Push notification error:", error);
+        alert("Unable to enable notifications: " + error.message);
+    }
+}
+
+// Connect notification button
+function setupNotificationButton() {
+    const button = createNotificationButton();
+
+    if (button) {
+        button.addEventListener("click", enablePushNotifications);
+    }
+}
+
+// ==========================================
+// INITIAL LOAD
+// ==========================================
+
+document.addEventListener("DOMContentLoaded", async () => {
+    await loadPlants();
+    await loadReminderPlants();
+    await loadReminders();
+
+    await registerServiceWorker();
+
+    setupNotificationButton();
+});

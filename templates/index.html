@@ -1,0 +1,494 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PlantCare | Your Green Companion</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <span class="logo-icon">🌿</span>
+            <h2>PlantCare</h2>
+        </div>
+
+        <p class="menu-label">MENU</p>
+
+        <nav>
+            <a href="#top" class="nav-link active">⌂ Dashboard</a>
+            <a href="#plants" class="nav-link">🌱 My Plants</a>
+            <a href="#schedule" class="nav-link">💧 Watering Schedule</a>
+            <a href="#care-reminders" class="nav-link">🔔 Reminders</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="tip-card">
+                <span>🌻</span>
+                <h3>Grow with love!</h3>
+                <p>Every little care makes your plants happier.</p>
+            </div>
+
+            <p class="sidebar-footer">PlantCare © 2026</p>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="top">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div>
+                <p class="date-text">YOUR LITTLE GREEN SPACE</p>
+
+                <h1>Good morning, {{ user_name }}! 🌞</h1>
+
+                <p class="subtitle">
+                    Let's make today a little greener.
+                </p>
+            </div>
+
+            <div class="profile">
+
+                <span class="profile-icon">👩🏻‍🌾</span>
+
+                <div>
+                    <strong>{{ user_name }}</strong>
+                    <small>Garden Enthusiast</small>
+                </div>
+
+                <a href="{{ url_for('logout') }}"
+                   class="logout-button">
+                    Logout
+                </a>
+
+            </div>
+
+        </header>
+
+
+        <!-- WELCOME BANNER -->
+        <section class="welcome-banner">
+
+            <div>
+
+                <span class="banner-tag">
+                    YOUR DAILY DOSE OF GREEN
+                </span>
+
+                <h2>
+                    Take a moment.<br>
+                    Care for your plants. 🌿
+                </h2>
+
+                <p>
+                    A little attention today makes a beautiful
+                    garden tomorrow.
+                </p>
+
+                <a href="#plants" class="banner-button">
+                    Explore My Plants →
+                </a>
+
+            </div>
+
+            <div class="banner-plant">🪴</div>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon green">🌱</div>
+                <p>Total Plants</p>
+                <h2 id="total-plants">0</h2>
+                <small>Your growing collection</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon blue">💧</div>
+                <p>Watering Today</p>
+                <h2>2</h2>
+                <small>Plants need attention</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon yellow">🔔</div>
+                <p>Upcoming Tasks</p>
+                <h2>4</h2>
+                <small>Stay on schedule</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon pink">💚</div>
+                <p>Plant Health</p>
+                <h2>100%</h2>
+                <small>Looking lovely!</small>
+            </div>
+
+        </section>
+
+
+        <!-- MY PLANTS -->
+        <section class="plants-section" id="plants">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>My Plants 🌿</h2>
+                    <p>Your green friends are waiting for you.</p>
+                </div>
+
+                <button class="add-button" id="open-modal">
+                    + Add New Plant
+                </button>
+
+            </div>
+
+            <div class="plants-grid" id="plants-container">
+                <p>Loading plants...</p>
+            </div>
+
+        </section>
+
+
+        <!-- BOTTOM SECTIONS -->
+        <section class="bottom-grid">
+
+            <!-- WATERING SCHEDULE -->
+            <div class="content-card" id="schedule">
+
+                <div class="section-heading">
+
+                    <div>
+                        <h2>Watering Schedule 💧</h2>
+                        <p>Keep your plants hydrated.</p>
+                    </div>
+
+                </div>
+
+                <div class="task">
+
+                    <span class="task-icon">🌿</span>
+
+                    <div>
+                        <strong>Monstera</strong>
+                        <small>Living Room · Water today</small>
+                    </div>
+
+                    <span class="task-time">Today</span>
+
+                </div>
+
+                <div class="task">
+
+                    <span class="task-icon">🪴</span>
+
+                    <div>
+                        <strong>Peace Lily</strong>
+                        <small>Balcony · Water today</small>
+                    </div>
+
+                    <span class="task-time">Today</span>
+
+                </div>
+
+                <div class="task">
+
+                    <span class="task-icon">🌱</span>
+
+                    <div>
+                        <strong>Snake Plant</strong>
+                        <small>Bedroom · Check in 3 days</small>
+                    </div>
+
+                    <span class="task-time">Later</span>
+
+                </div>
+
+            </div>
+
+
+            <!-- UPCOMING REMINDERS -->
+            <div class="content-card" id="reminders">
+
+                <h2>Upcoming Reminders 🔔</h2>
+
+                <p>Your little care checklist.</p>
+
+                <div class="reminder">
+
+                    <span>💧</span>
+
+                    <div>
+                        <strong>Water your plants</strong>
+                        <small>Today · 8:00 AM</small>
+                    </div>
+
+                </div>
+
+                <div class="reminder">
+
+                    <span>🌼</span>
+
+                    <div>
+                        <strong>Fertilize your plants</strong>
+                        <small>Tomorrow · 9:00 AM</small>
+                    </div>
+
+                </div>
+
+                <div class="reminder">
+
+                    <span>✂️</span>
+
+                    <div>
+                        <strong>Prune dry leaves</strong>
+                        <small>December 2 · 10:00 AM</small>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PLANT CARE REMINDERS -->
+        <section class="reminders-section" id="care-reminders">
+
+            <h2>🌱 Plant Care Reminders</h2>
+
+            <p>
+                Never miss watering or fertilizing your plants!
+            </p>
+
+            <button type="button" id="open-reminder-modal">
+                + Add Reminder
+            </button>
+            <button type="button" id="enable-notifications">
+    🔔 Enable Notifications
+</button>
+
+            <div id="reminders-list">
+                <p>Loading reminders...</p>
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer>
+            Made with 💚 for every plant lover.
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- ADD PLANT POPUP -->
+<div id="plant-modal" class="modal">
+
+    <div class="modal-content">
+
+        <button type="button" id="close-modal">✕</button>
+
+        <h2>Add a New Plant 🌱</h2>
+
+        <form id="plant-form">
+
+            <label>Plant Name</label>
+
+            <input
+                type="text"
+                id="plant-name"
+                placeholder="e.g. Monstera"
+                required
+            >
+
+
+            <label>Plant Photograph</label>
+
+            <input
+                type="file"
+                id="plant-photo"
+                accept="image/png,image/jpeg,image/webp"
+            >
+
+
+            <label>Plant Type</label>
+
+            <select id="plant-type" required>
+
+                <option value="Indoor Plant">Indoor Plant</option>
+                <option value="Outdoor Plant">Outdoor Plant</option>
+                <option value="Flowering Plant">Flowering Plant</option>
+                <option value="Succulent">Succulent</option>
+                <option value="Herb">Herb</option>
+
+            </select>
+
+
+            <label>Watering Schedule</label>
+
+            <select id="plant-water" required>
+
+                <option value="Daily">Daily</option>
+                <option value="Every 2 days">Every 2 days</option>
+                <option value="Twice a week">Twice a week</option>
+                <option value="Weekly">Weekly</option>
+                <option value="Every 2 weeks">Every 2 weeks</option>
+
+            </select>
+
+
+            <label>Sunlight Requirements</label>
+
+            <select id="plant-sunlight">
+
+                <option value="Direct sunlight">Direct sunlight</option>
+                <option value="Indirect sunlight">Indirect sunlight</option>
+                <option value="Partial shade">Partial shade</option>
+                <option value="Low light">Low light</option>
+
+            </select>
+
+
+            <label>Soil Type</label>
+
+            <input
+                type="text"
+                id="plant-soil"
+                placeholder="e.g. Well-draining soil"
+            >
+
+
+            <label>Ideal Temperature</label>
+
+            <input
+                type="text"
+                id="plant-temperature"
+                placeholder="e.g. 18–25°C"
+            >
+
+
+            <button type="submit" class="submit-button">
+                Add Plant 🌿
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- REMINDER POPUP -->
+<div id="reminder-modal" class="modal">
+
+    <div class="modal-content">
+
+        <button type="button" id="close-reminder-modal">
+            ✕
+        </button>
+
+        <h2>Schedule a Reminder 🌿</h2>
+
+        <form id="reminder-form">
+
+            <label>Select Plant</label>
+
+            <select id="reminder-plant" required>
+
+                <option value="">Choose a plant</option>
+
+            </select>
+
+
+            <label>Reminder Type</label>
+
+            <select id="reminder-type" required>
+
+                <option value="Watering">💧 Watering</option>
+                <option value="Fertilizer">🌸 Fertilizer</option>
+
+            </select>
+
+
+            <label>Date</label>
+
+            <input
+                type="date"
+                id="reminder-date"
+                required
+            >
+
+
+            <label>Time</label>
+
+            <input
+                type="time"
+                id="reminder-time"
+                required
+            >
+
+
+            <label>Notes</label>
+
+            <input
+                type="text"
+                id="reminder-notes"
+                placeholder="Additional instructions"
+            >
+
+
+            <button type="submit" class="submit-button">
+                Save Reminder
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", async function () {
+        try {
+            const registration = await navigator.serviceWorker.register(
+                "/static/service-worker.js"
+            );
+
+            console.log("PlantCare service worker registered!", registration);
+        } catch (error) {
+            console.error("Service worker registration failed:", error);
+        }
+    });
+}
+</script>
+
+<!-- JAVASCRIPT -->
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+</html>
