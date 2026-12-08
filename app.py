@@ -3,29 +3,26 @@ import os
 import sqlite3
 import json
 from datetime import datetime
+from flask import send_from_directory
+from zoneinfo import ZoneInfo
+
 from apscheduler.schedulers.background import BackgroundScheduler
 from pywebpush import webpush, WebPushException
-
 from werkzeug.utils import secure_filename
+from werkzeug.security import generate_password_hash, check_password_hash
 from flask import (
     Flask, render_template, request, redirect,
     url_for, session, flash, jsonify
 )
-from werkzeug.security import generate_password_hash, check_password_hash
-
 
 app = Flask(__name__)
 app.secret_key = "plantcare-development-secret-key"
 
-DATABASE = "plantcare.db"
-UPLOAD_FOLDER = "static/uploads"
+DATABASE = os.path.join(app.root_path, "plantcare.db")
+UPLOAD_FOLDER = os.path.join(app.root_path, "static/uploads")
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
-
-# ==========================================
-# PUSH NOTIFICATION CONFIGURATION
-# ==========================================
 
 app.config["VAPID_PRIVATE_KEY"] = os.path.join(
     app.root_path, "vapid_private.pem"
@@ -41,9 +38,11 @@ app.config["VAPID_CLAIMS"] = {
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
+TIMEZONE = ZoneInfo("Asia/Kolkata")
+
 
 # ==========================================
-# DATABASE CONNECTION
+# DATABASE
 # ==========================================
 
 def get_db():
@@ -51,21 +50,6 @@ def get_db():
     conn.row_factory = sqlite3.Row
     return conn
 
-
-# ==========================================
-# FILE VALIDATION
-# ==========================================
-
-def allowed_file(filename):
-    return (
-        "." in filename
-        and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
-    )
-
-
-# ==========================================
-# DATABASE INITIALIZATION
-# ==========================================
 
 def init_db():
     conn = get_db()
@@ -112,16 +96,20 @@ def init_db():
         )
     """)
 
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS push_subscriptions (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id INTEGER NOT NULL,
-            subscription TEXT NOT NULL,
-            FOREIGN KEY (user_id) REFERENCES users(id)
-        )
-    """)
-
     # Update older databases safely
+    columns = {
+        row["name"]
+        for row in conn.execute(
+            "PRAGMA table_info(plants)"
+        ).fetchall()
+    }
+
+    for name in ["sunlight", "soil", "temperature", "photo"]:
+        if name not in columns:
+            conn.execute(
+                f"ALTER TABLE plants ADD COLUMN {name} TEXT DEFAULT ''"
+            )
+
     columns = {
         row["name"]
         for row in conn.execute(
@@ -135,8 +123,28 @@ def init_db():
             ADD COLUMN notification_sent INTEGER DEFAULT 0
         """)
 
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS push_subscriptions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            subscription TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+    """)
+
     conn.commit()
     conn.close()
+
+
+# ==========================================
+# FILE VALIDATION
+# ==========================================
+
+def allowed_file(filename):
+    return (
+        "." in filename
+        and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+    )
 
 
 # ==========================================
@@ -155,11 +163,17 @@ def send_push_notification(user_id, title, body):
 
     conn.close()
 
-    for subscription in subscriptions:
+    if not subscriptions:
+        print("No push subscriptions found for user:", user_id)
+        return False
+
+    sent = False
+
+    for sub in subscriptions:
 
         try:
             webpush(
-                subscription_info=json.loads(subscription["subscription"]),
+                subscription_info=json.loads(sub["subscription"]),
                 data=json.dumps({
                     "title": title,
                     "body": body,
@@ -170,6 +184,7 @@ def send_push_notification(user_id, title, body):
             )
 
             print("Push notification sent successfully!")
+            sent = True
 
         except WebPushException as error:
 
@@ -181,18 +196,21 @@ def send_push_notification(user_id, title, body):
                 None
             )
 
-            # Remove expired subscriptions
             if status_code in (404, 410):
-
                 conn = get_db()
 
                 conn.execute("""
                     DELETE FROM push_subscriptions
                     WHERE id = ?
-                """, (subscription["id"],))
+                """, (sub["id"],))
 
                 conn.commit()
                 conn.close()
+
+        except Exception as error:
+            print("Unexpected push error:", error)
+
+    return sent
 
 
 # ==========================================
@@ -201,7 +219,7 @@ def send_push_notification(user_id, title, body):
 
 def check_reminders():
 
-    now = datetime.now().replace(second=0, microsecond=0)
+    now = datetime.now(TIMEZONE)
 
     current_date = now.strftime("%Y-%m-%d")
     current_time = now.strftime("%H:%M")
@@ -209,12 +227,9 @@ def check_reminders():
     conn = get_db()
 
     reminders = conn.execute("""
-        SELECT
-            reminders.*,
-            plants.name AS plant_name
+        SELECT reminders.*, plants.name AS plant_name
         FROM reminders
-        JOIN plants
-            ON reminders.plant_id = plants.id
+        JOIN plants ON reminders.plant_id = plants.id
         WHERE reminders.completed = 0
           AND reminders.notification_sent = 0
           AND (
@@ -245,28 +260,28 @@ def check_reminders():
             body += f" Note: {reminder['notes']}"
 
         try:
-
-            send_push_notification(
+            sent = send_push_notification(
                 reminder["user_id"],
                 title,
                 body
             )
 
-            conn = get_db()
+            if sent:
+                conn = get_db()
 
-            conn.execute("""
-                UPDATE reminders
-                SET notification_sent = 1
-                WHERE id = ?
-            """, (reminder["id"],))
+                conn.execute("""
+                    UPDATE reminders
+                    SET notification_sent = 1
+                    WHERE id = ?
+                """, (reminder["id"],))
 
-            conn.commit()
-            conn.close()
+                conn.commit()
+                conn.close()
 
-            print(
-                f"Reminder notification processed: "
-                f"{reminder['plant_name']}"
-            )
+                print(
+                    "Reminder notification processed:",
+                    reminder["plant_name"]
+                )
 
         except Exception as error:
             print("Reminder processing error:", error)
@@ -276,9 +291,7 @@ def check_reminders():
 # SCHEDULER
 # ==========================================
 
-scheduler = BackgroundScheduler(
-    timezone="Asia/Kolkata"
-)
+scheduler = BackgroundScheduler(timezone=TIMEZONE)
 
 
 def start_scheduler():
@@ -296,7 +309,7 @@ def start_scheduler():
 
         scheduler.start()
 
-        print("PlantCare automatic reminder scheduler started!")
+        print("PlantCare reminder scheduler started!")
 
 
 # ==========================================
@@ -364,18 +377,20 @@ def signup():
             flash("Password must contain at least 8 characters.")
             return redirect(url_for("signup"))
 
-        hashed_password = generate_password_hash(password)
-
         conn = get_db()
 
         try:
             conn.execute("""
                 INSERT INTO users (name, email, password)
                 VALUES (?, ?, ?)
-            """, (name, email, hashed_password))
+            """, (
+                name,
+                email,
+                generate_password_hash(password)
+            ))
 
             conn.commit()
-            flash("Account created successfully! Please sign in.")
+            flash("Account created successfully!")
 
         except sqlite3.IntegrityError:
             conn.close()
@@ -439,7 +454,7 @@ def dashboard():
 
 
 # ==========================================
-# GET ALL PLANTS
+# GET PLANTS
 # ==========================================
 
 @app.route("/api/plants", methods=["GET"])
@@ -458,7 +473,7 @@ def get_plants():
 
     conn.close()
 
-    return jsonify([dict(plant) for plant in plants])
+    return jsonify([dict(p) for p in plants])
 
 
 # ==========================================
@@ -491,17 +506,13 @@ def add_plant():
             return jsonify({"error": "Invalid image format"}), 400
 
         filename = secure_filename(file.filename)
-
         filename = (
             f"{session['user_id']}_"
             f"{datetime.now().strftime('%Y%m%d%H%M%S%f')}_"
             f"{filename}"
         )
 
-        file.save(os.path.join(
-            app.config["UPLOAD_FOLDER"], filename
-        ))
-
+        file.save(os.path.join(UPLOAD_FOLDER, filename))
         photo = filename
 
     conn = get_db()
@@ -521,9 +532,8 @@ def add_plant():
     conn.commit()
 
     plant = conn.execute("""
-        SELECT * FROM plants
-        WHERE id = ? AND user_id = ?
-    """, (plant_id, session["user_id"])).fetchone()
+        SELECT * FROM plants WHERE id = ?
+    """, (plant_id,)).fetchone()
 
     conn.close()
 
@@ -578,17 +588,13 @@ def edit_plant(plant_id):
             return jsonify({"error": "Invalid image format"}), 400
 
         filename = secure_filename(file.filename)
-
         filename = (
             f"{session['user_id']}_"
             f"{datetime.now().strftime('%Y%m%d%H%M%S%f')}_"
             f"{filename}"
         )
 
-        file.save(os.path.join(
-            app.config["UPLOAD_FOLDER"], filename
-        ))
-
+        file.save(os.path.join(UPLOAD_FOLDER, filename))
         photo = filename
 
     conn.execute("""
@@ -650,18 +656,16 @@ def delete_plant(plant_id):
     conn.close()
 
     if plant["photo"]:
-        photo_path = os.path.join(
-            app.config["UPLOAD_FOLDER"], plant["photo"]
-        )
+        path = os.path.join(UPLOAD_FOLDER, plant["photo"])
 
-        if os.path.isfile(photo_path):
-            os.remove(photo_path)
+        if os.path.isfile(path):
+            os.remove(path)
 
     return jsonify({"message": "Plant deleted successfully"})
 
 
 # ==========================================
-# GET ALL REMINDERS
+# GET REMINDERS
 # ==========================================
 
 @app.route("/api/reminders", methods=["GET"])
@@ -707,9 +711,7 @@ def add_reminder():
         plant_id, reminder_type,
         reminder_date, reminder_time
     ]):
-        return jsonify({
-            "error": "Please fill in all required fields"
-        }), 400
+        return jsonify({"error": "Please fill in all required fields"}), 400
 
     if reminder_type not in ["Watering", "Fertilizer"]:
         return jsonify({"error": "Invalid reminder type"}), 400
@@ -750,8 +752,8 @@ def add_reminder():
         SELECT reminders.*, plants.name AS plant_name
         FROM reminders
         JOIN plants ON reminders.plant_id = plants.id
-        WHERE reminders.id = ? AND reminders.user_id = ?
-    """, (reminder_id, session["user_id"])).fetchone()
+        WHERE reminders.id = ?
+    """, (reminder_id,)).fetchone()
 
     conn.close()
 
@@ -862,7 +864,6 @@ def save_subscription():
 def logout():
 
     session.clear()
-
     return redirect(url_for("welcome"))
 
 
@@ -873,9 +874,14 @@ def logout():
 if __name__ == "__main__":
 
     init_db()
-
     start_scheduler()
-
+    @app.route("/service-worker.js")
+    def service_worker():
+      return send_from_directory(
+        "static",
+        "service-worker.js",
+        mimetype="application/javascript"
+    )
     app.run(
         debug=True,
         use_reloader=False

@@ -511,17 +511,13 @@ function urlBase64ToUint8Array(base64String) {
 
 // Register Service Worker
 async function registerServiceWorker() {
-    if (!("serviceWorker" in navigator)) {
-        console.log("Service workers are not supported.");
-        return null;
-    }
-
     try {
         const registration = await navigator.serviceWorker.register(
-            "/static/service-worker.js"
+            "/service-worker.js"
         );
 
         console.log("Service Worker Registered!");
+        console.log("Scope:", registration.scope);
 
         return registration;
 
@@ -556,6 +552,7 @@ function createNotificationButton() {
 
 // Enable Push Notifications
 async function enablePushNotifications() {
+    alert("Enable Notifications button clicked!");
     try {
         if (!("Notification" in window)) {
             alert("Notifications are not supported by this browser.");
@@ -569,16 +566,36 @@ async function enablePushNotifications() {
         }
 
         const permission = await Notification.requestPermission();
+        console.log("Notification permission:", permission);
+        alert("Permission status: " + permission);
 
         if (permission !== "granted") {
             alert("Please allow notifications in your browser.");
             return;
         }
 
-        const registration = await navigator.serviceWorker.ready;
+       console.log("STEP 1: Waiting for service worker...");
 
-        let subscription =
-            await registration.pushManager.getSubscription();
+const registration = await navigator.serviceWorker.ready;
+
+console.log("STEP 2: Service worker ready!", registration);
+
+let subscription =
+    await registration.pushManager.getSubscription();
+
+console.log("STEP 3: Existing subscription:", subscription);
+
+if (!subscription) {
+    console.log("STEP 4: Creating new subscription...");
+
+    subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey:
+            urlBase64ToUint8Array(publicKey)
+    });
+
+    console.log("STEP 5: Subscription created!", subscription);
+}
 
         if (!subscription) {
             subscription = await registration.pushManager.subscribe({
@@ -587,7 +604,7 @@ async function enablePushNotifications() {
                     urlBase64ToUint8Array(publicKey)
             });
         }
-
+        console.log("STEP 6: Sending subscription to Flask...");
         const response = await fetch("/api/subscribe", {
             method: "POST",
             headers: {
