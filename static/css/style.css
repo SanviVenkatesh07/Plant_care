@@ -694,3 +694,142 @@ footer {
 .logout-button:hover {
     background: #dcebdd;
 }
+
+/* ==========================================
+   PLANTCARE - REMINDER SECTION BEAUTIFICATION
+   ========================================== */
+
+/* Reminder section spacing */
+#care-reminders {
+    margin-top: 35px;
+    padding-bottom: 25px;
+}
+
+#care-reminders h2 {
+    margin-bottom: 10px;
+    color: var(--dark);
+    font-size: 23px;
+}
+
+#care-reminders > p {
+    color: var(--muted);
+    margin-bottom: 18px;
+    line-height: 1.6;
+}
+
+/* Add Reminder and Enable Notifications buttons */
+#care-reminders button {
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+#care-reminders #add-reminder-btn,
+#care-reminders #enable-notifications {
+    background: var(--green);
+    color: white;
+    border: none;
+    padding: 12px 19px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    margin: 5px 8px 18px 0;
+    box-shadow: 0 4px 10px #39765320;
+}
+
+#care-reminders #add-reminder-btn:hover,
+#care-reminders #enable-notifications:hover {
+    background: var(--dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px #244d3830;
+}
+
+/* Individual reminder cards */
+#reminders-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+}
+
+#reminders-list > div {
+    background: white;
+    border: 1px solid #e8eee6;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 4px 14px #244d3809;
+    transition: 0.25s ease;
+    line-height: 1.7;
+}
+
+#reminders-list > div:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px #244d3815;
+}
+
+/* Reminder headings */
+#reminders-list h3 {
+    color: var(--dark);
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+/* Reminder text */
+#reminders-list p,
+#reminders-list small {
+    color: #718078;
+    font-size: 12px;
+    margin: 5px 0;
+}
+
+/* Mark Completed button */
+#reminders-list button {
+    background: #eaf3eb;
+    color: var(--green);
+    border: none;
+    border-radius: 9px;
+    padding: 10px 15px;
+    margin-top: 12px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+#reminders-list button:hover {
+    background: var(--green);
+    color: white;
+}
+
+/* Responsive reminder cards */
+@media (max-width: 750px) {
+    #reminders-list {
+        grid-template-columns: 1fr;
+    }
+
+    #care-reminders #add-reminder-btn,
+    #care-reminders #enable-notifications {
+        margin-bottom: 10px;
+    }
+}
+
+/* ADD REMINDER BUTTON FIX */
+#care-reminders #open-reminder-modal {
+    background: var(--green);
+    color: white;
+    border: none;
+    padding: 12px 19px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 5px 8px 18px 0;
+    box-shadow: 0 4px 10px #39765320;
+    transition: all 0.25s ease;
+}
+
+#care-reminders #open-reminder-modal:hover {
+    background: var(--dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px #244d3830;
+}
+
