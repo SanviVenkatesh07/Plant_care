@@ -361,6 +361,7 @@ async function loadReminderPlants() {
 // LOAD REMINDERS
 // ==========================================
 
+
 async function loadReminders() {
     const list = document.getElementById("reminders-list");
 
@@ -370,74 +371,78 @@ async function loadReminders() {
         const response = await fetch("/api/reminders");
 
         if (!response.ok) {
-            throw new Error("Unable to load reminders");
+            throw new Error("Unable to load reminders: " + response.status);
         }
 
         const reminders = await response.json();
 
+        // DISPLAY REMINDERS FIRST
         list.innerHTML = "";
 
         if (!reminders.length) {
             list.textContent = "No reminders yet 🌱";
-            return;
+        } else {
+            reminders.forEach((reminder) => {
+                const card = document.createElement("div");
+                card.className = "reminder-card";
+
+                const heading = document.createElement("h3");
+                heading.textContent =
+                    (reminder.reminder_type === "Watering" ? "💧 " : "🌸 ") +
+                    reminder.reminder_type;
+
+                const details = document.createElement("p");
+                details.textContent =
+                    reminder.plant_name + " | " +
+                    reminder.reminder_date + " | " +
+                    reminder.reminder_time;
+
+                const status = document.createElement("p");
+                status.textContent = reminder.completed
+                    ? "Completed ✓"
+                    : "Upcoming";
+
+                card.append(heading, details, status);
+
+                if (!reminder.completed) {
+                    const button = document.createElement("button");
+                    button.textContent = "Mark Completed";
+
+                    button.addEventListener("click", async () => {
+                        try {
+                            const result = await fetch(
+                                `/api/reminders/${reminder.id}`,
+                                { method: "PATCH" }
+                            );
+
+                            if (!result.ok) {
+                                throw new Error("Unable to complete reminder");
+                            }
+
+                            await loadReminders();
+
+                        } catch (error) {
+                            alert(error.message);
+                        }
+                    });
+
+                    card.appendChild(button);
+                }
+
+                list.appendChild(card);
+            });
         }
 
-        reminders.forEach((reminder) => {
-            const card = document.createElement("div");
-            card.className = "reminder-card";
-
-            const heading = document.createElement("h3");
-
-            heading.textContent =
-                (reminder.reminder_type === "Watering" ? "💧 " : "🌸 ") +
-                reminder.reminder_type;
-
-            const details = document.createElement("p");
-
-            details.textContent =
-                reminder.plant_name + " | " +
-                reminder.reminder_date + " | " +
-                reminder.reminder_time;
-
-            const status = document.createElement("p");
-
-            status.textContent = reminder.completed
-                ? "Completed ✓"
-                : "Upcoming";
-
-            card.append(heading, details, status);
-
-            if (!reminder.completed) {
-                const button = document.createElement("button");
-                button.textContent = "Mark Completed";
-
-                button.addEventListener("click", async () => {
-                    try {
-                        const result = await fetch(
-                            `/api/reminders/${reminder.id}`,
-                            { method: "PATCH" }
-                        );
-
-                        if (!result.ok) {
-                            throw new Error("Unable to complete reminder");
-                        }
-
-                        await loadReminders();
-
-                    } catch (error) {
-                        alert(error.message);
-                    }
-                });
-
-                card.appendChild(button);
-            }
-
-            list.appendChild(card);
-        });
+        // UPDATE DASHBOARD SEPARATELY
+        try {
+            await updateDashboardWidgets(reminders);
+        } catch (error) {
+            console.error("Dashboard widget error:", error);
+        }
 
     } catch (error) {
         list.textContent = "Unable to load reminders.";
-        console.error(error);
+        console.error("Reminder loading error:", error);
     }
 }
 
@@ -651,3 +656,159 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     setupNotificationButton();
 });
+
+// ==========================================
+// DYNAMIC DASHBOARD WIDGETS
+// ==========================================
+
+async function updateDashboardWidgets(reminders) {
+
+    const schedule = document.getElementById("watering-schedule");
+    const upcoming = document.getElementById("upcoming-reminders");
+
+    const wateringToday = document.getElementById("watering-today");
+    const upcomingTasks = document.getElementById("upcoming-tasks");
+    const plantHealth = document.getElementById("plant-health");
+
+    const now = new Date();
+
+    const today = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, "0"),
+        String(now.getDate()).padStart(2, "0")
+    ].join("-");
+
+    const pending = reminders.filter(r => !r.completed);
+
+    const todayWatering = pending.filter(r =>
+        r.reminder_type === "Watering" &&
+        r.reminder_date === today
+    );
+
+    if (wateringToday) {
+        wateringToday.textContent = todayWatering.length;
+    }
+
+    if (upcomingTasks) {
+        upcomingTasks.textContent = pending.length;
+    }
+
+    // PLANT HEALTH
+    const plantsResponse = await fetch("/api/plants");
+    const plants = await plantsResponse.json();
+
+    const healthyPlants = plants.filter(p =>
+        (p.health || "").toLowerCase() === "healthy"
+    );
+
+    const healthPercentage = plants.length
+        ? Math.round((healthyPlants.length / plants.length) * 100)
+        : 0;
+
+    if (plantHealth) {
+        plantHealth.textContent = healthPercentage + "%";
+    }
+
+    // WATERING SCHEDULE
+    if (schedule) {
+
+        schedule.innerHTML = "";
+
+        const wateringReminders = pending.filter(r =>
+            r.reminder_type === "Watering"
+        );
+
+        if (!wateringReminders.length) {
+            schedule.innerHTML = `
+                <p class="empty-message">
+                    No watering reminders scheduled 💧
+                </p>
+            `;
+        } else {
+
+            wateringReminders.forEach(reminder => {
+
+                const card = document.createElement("div");
+                card.className = "task";
+
+                const icon = document.createElement("span");
+                icon.className = "task-icon";
+                icon.textContent = "💧";
+
+                const details = document.createElement("div");
+
+                const name = document.createElement("strong");
+                name.textContent = reminder.plant_name;
+
+                const time = document.createElement("small");
+                time.textContent =
+                    reminder.reminder_date + " · " +
+                    reminder.reminder_time;
+
+                details.append(name, time);
+
+                const status = document.createElement("span");
+                status.className = "task-time";
+
+                status.textContent =
+                    reminder.reminder_date === today
+                        ? "Today"
+                        : reminder.reminder_date < today
+                            ? "Overdue"
+                            : "Upcoming";
+
+                card.append(icon, details, status);
+                schedule.appendChild(card);
+
+            });
+        }
+    }
+
+    // UPCOMING REMINDERS
+    if (upcoming) {
+
+        upcoming.innerHTML = "";
+
+        if (!pending.length) {
+
+            upcoming.innerHTML = `
+                <p class="empty-message">
+                    You're all caught up! 🌿
+                </p>
+            `;
+
+        } else {
+
+            pending.forEach(reminder => {
+
+                const card = document.createElement("div");
+                card.className = "reminder";
+
+                const icon = document.createElement("span");
+
+                icon.textContent =
+                    reminder.reminder_type === "Watering"
+                        ? "💧"
+                        : "🌸";
+
+                const details = document.createElement("div");
+
+                const heading = document.createElement("strong");
+                heading.textContent =
+                    reminder.reminder_type + " · " +
+                    reminder.plant_name;
+
+                const time = document.createElement("small");
+                time.textContent =
+                    reminder.reminder_date + " · " +
+                    reminder.reminder_time;
+
+                details.append(heading, time);
+                card.append(icon, details);
+
+                upcoming.appendChild(card);
+
+            });
+        }
+    }
+}

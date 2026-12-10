@@ -833,3 +833,151 @@ footer {
     box-shadow: 0 6px 14px #244d3830;
 }
 
+
+/* DYNAMIC DASHBOARD CONTENT */
+
+#watering-schedule,
+#upcoming-reminders {
+    margin-top: 20px;
+}
+
+#watering-schedule .task,
+#upcoming-reminders .reminder {
+    padding: 20px 0;
+    gap: 16px;
+}
+
+#watering-schedule .task:last-child,
+#upcoming-reminders .reminder:last-child {
+    border-bottom: none;
+}
+
+#watering-schedule .task-icon,
+#upcoming-reminders .reminder > span {
+    min-width: 48px;
+    min-height: 48px;
+    display: grid;
+    place-items: center;
+    background: #edf5ed;
+    border-radius: 13px;
+    font-size: 22px;
+}
+
+#watering-schedule .task strong,
+#upcoming-reminders .reminder strong {
+    font-size: 13px;
+    color: var(--dark);
+}
+
+#watering-schedule .task small,
+#upcoming-reminders .reminder small {
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+#watering-schedule .task-time {
+    white-space: nowrap;
+}
+
+#watering-schedule .empty-message,
+#upcoming-reminders .empty-message {
+    margin-top: 15px;
+    padding: 25px 15px;
+    background: #edf5ed;
+    border-radius: 13px;
+    text-align: center;
+    color: var(--green);
+}
+
+/* =================================
+   PLANTCARE DASHBOARD LAYOUT FIX
+================================= */
+
+html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.app-container {
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: clip;
+}
+
+.sidebar {
+    width: 250px;
+    min-width: 250px;
+    flex-shrink: 0;
+    z-index: 5;
+}
+
+.main-content {
+    margin-left: 250px;
+    width: calc(100% - 250px);
+    max-width: none;
+    min-width: 0;
+    flex: 1;
+    padding: 35px 40px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    width: 100%;
+}
+
+.plants-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+}
+
+.bottom-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+}
+
+.stat-card,
+.plant-card,
+.content-card {
+    min-width: 0;
+}
+
+.plant-image img {
+    max-width: 100%;
+    display: block;
+}
+
+@media (max-width: 1100px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .plants-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 750px) {
+    .sidebar {
+        width: 75px;
+        min-width: 75px;
+    }
+
+    .main-content {
+        margin-left: 75px;
+        width: calc(100% - 75px);
+        padding: 20px 15px;
+    }
+
+    .plants-grid,
+    .bottom-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

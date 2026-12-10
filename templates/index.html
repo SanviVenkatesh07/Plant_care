@@ -125,22 +125,22 @@
             <div class="stat-card">
                 <div class="stat-icon blue">💧</div>
                 <p>Watering Today</p>
-                <h2>2</h2>
-                <small>Plants need attention</small>
+                <h2 id="watering-today">0</h2>
+                <small>Scheduled for today</small>
             </div>
 
             <div class="stat-card">
                 <div class="stat-icon yellow">🔔</div>
                 <p>Upcoming Tasks</p>
-                <h2>4</h2>
-                <small>Stay on schedule</small>
+                <h2 id="upcoming-tasks">0</h2>
+                <small>Pending reminders</small>
             </div>
 
             <div class="stat-card">
                 <div class="stat-icon pink">💚</div>
                 <p>Plant Health</p>
-                <h2>100%</h2>
-                <small>Looking lovely!</small>
+                <h2 id="plant-health">0%</h2>
+                <small>Overall plant health</small>
             </div>
 
         </section>
@@ -156,7 +156,7 @@
                     <p>Your green friends are waiting for you.</p>
                 </div>
 
-                <button class="add-button" id="open-modal">
+                <button class="add-button" id="open-modal" type="button">
                     + Add New Plant
                 </button>
 
@@ -176,51 +176,14 @@
             <div class="content-card" id="schedule">
 
                 <div class="section-heading">
-
                     <div>
                         <h2>Watering Schedule 💧</h2>
-                        <p>Keep your plants hydrated.</p>
+                        <p>Your scheduled watering reminders.</p>
                     </div>
-
                 </div>
 
-                <div class="task">
-
-                    <span class="task-icon">🌿</span>
-
-                    <div>
-                        <strong>Monstera</strong>
-                        <small>Living Room · Water today</small>
-                    </div>
-
-                    <span class="task-time">Today</span>
-
-                </div>
-
-                <div class="task">
-
-                    <span class="task-icon">🪴</span>
-
-                    <div>
-                        <strong>Peace Lily</strong>
-                        <small>Balcony · Water today</small>
-                    </div>
-
-                    <span class="task-time">Today</span>
-
-                </div>
-
-                <div class="task">
-
-                    <span class="task-icon">🌱</span>
-
-                    <div>
-                        <strong>Snake Plant</strong>
-                        <small>Bedroom · Check in 3 days</small>
-                    </div>
-
-                    <span class="task-time">Later</span>
-
+                <div id="watering-schedule">
+                    <p>Loading schedule...</p>
                 </div>
 
             </div>
@@ -233,37 +196,8 @@
 
                 <p>Your little care checklist.</p>
 
-                <div class="reminder">
-
-                    <span>💧</span>
-
-                    <div>
-                        <strong>Water your plants</strong>
-                        <small>Today · 8:00 AM</small>
-                    </div>
-
-                </div>
-
-                <div class="reminder">
-
-                    <span>🌼</span>
-
-                    <div>
-                        <strong>Fertilize your plants</strong>
-                        <small>Tomorrow · 9:00 AM</small>
-                    </div>
-
-                </div>
-
-                <div class="reminder">
-
-                    <span>✂️</span>
-
-                    <div>
-                        <strong>Prune dry leaves</strong>
-                        <small>December 2 · 10:00 AM</small>
-                    </div>
-
+                <div id="upcoming-reminders">
+                    <p>Loading reminders...</p>
                 </div>
 
             </div>
@@ -280,13 +214,13 @@
                 Never miss watering or fertilizing your plants!
             </p>
 
-           <button type="button" id="open-reminder-modal">
-    + Add Reminder
-</button>
+            <button type="button" id="open-reminder-modal">
+                + Add Reminder
+            </button>
 
-<button type="button" id="enable-notifications">
-    🔔 Enable Notifications
-</button>
+            <button type="button" id="enable-notifications">
+                🔔 Enable Notifications
+            </button>
 
             <div id="reminders-list">
                 <p>Loading reminders...</p>
@@ -310,7 +244,9 @@
 
     <div class="modal-content">
 
-        <button type="button" id="close-modal">✕</button>
+        <button type="button" id="close-modal" class="close-button">
+            ✕
+        </button>
 
         <h2>Add a New Plant 🌱</h2>
 
@@ -325,7 +261,6 @@
                 required
             >
 
-
             <label>Plant Photograph</label>
 
             <input
@@ -333,7 +268,6 @@
                 id="plant-photo"
                 accept="image/png,image/jpeg,image/webp"
             >
-
 
             <label>Plant Type</label>
 
@@ -347,7 +281,6 @@
 
             </select>
 
-
             <label>Watering Schedule</label>
 
             <select id="plant-water" required>
@@ -360,7 +293,6 @@
 
             </select>
 
-
             <label>Sunlight Requirements</label>
 
             <select id="plant-sunlight">
@@ -372,7 +304,6 @@
 
             </select>
 
-
             <label>Soil Type</label>
 
             <input
@@ -381,7 +312,6 @@
                 placeholder="e.g. Well-draining soil"
             >
 
-
             <label>Ideal Temperature</label>
 
             <input
@@ -389,7 +319,6 @@
                 id="plant-temperature"
                 placeholder="e.g. 18–25°C"
             >
-
 
             <button type="submit" class="submit-button">
                 Add Plant 🌿
@@ -407,7 +336,9 @@
 
     <div class="modal-content">
 
-        <button type="button" id="close-reminder-modal">
+        <button type="button"
+                id="close-reminder-modal"
+                class="close-button">
             ✕
         </button>
 
@@ -418,21 +349,15 @@
             <label>Select Plant</label>
 
             <select id="reminder-plant" required>
-
                 <option value="">Choose a plant</option>
-
             </select>
-
 
             <label>Reminder Type</label>
 
             <select id="reminder-type" required>
-
                 <option value="Watering">💧 Watering</option>
                 <option value="Fertilizer">🌸 Fertilizer</option>
-
             </select>
-
 
             <label>Date</label>
 
@@ -442,7 +367,6 @@
                 required
             >
 
-
             <label>Time</label>
 
             <input
@@ -451,7 +375,6 @@
                 required
             >
 
-
             <label>Notes</label>
 
             <input
@@ -459,7 +382,6 @@
                 id="reminder-notes"
                 placeholder="Additional instructions"
             >
-
 
             <button type="submit" class="submit-button">
                 Save Reminder
@@ -471,22 +393,6 @@
 
 </div>
 
-
-<script>
-if ("serviceWorker" in navigator) {
-    window.addEventListener("load", async function () {
-        try {
-            const registration = await navigator.serviceWorker.register(
-                "/static/service-worker.js"
-            );
-
-            console.log("PlantCare service worker registered!", registration);
-        } catch (error) {
-            console.error("Service worker registration failed:", error);
-        }
-    });
-}
-</script>
 
 <!-- JAVASCRIPT -->
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>

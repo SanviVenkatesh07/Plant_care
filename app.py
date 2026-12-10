@@ -871,17 +871,20 @@ def logout():
 # RUN APPLICATION
 # ==========================================
 
-if __name__ == "__main__":
 
-    init_db()
-    start_scheduler()
-    @app.route("/service-worker.js")
-    def service_worker():
-      return send_from_directory(
-        "static",
+@app.route("/service-worker.js")
+def service_worker():
+    return send_from_directory(
+        os.path.join(app.root_path, "static"),
         "service-worker.js",
         mimetype="application/javascript"
     )
+
+
+if __name__ == "__main__":
+    init_db()
+    start_scheduler()
+
     app.run(
         debug=True,
         use_reloader=False
