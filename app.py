@@ -131,7 +131,18 @@ def init_db():
             FOREIGN KEY (user_id) REFERENCES users(id)
         )
     """)
+    # ==========================================
+    # USER REWARD SYSTEM
+    # ==========================================
 
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS user_rewards (
+        user_id INTEGER PRIMARY KEY,
+        completed_count INTEGER DEFAULT 0,
+        coins INTEGER DEFAULT 0,
+        FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+    """)
     conn.commit()
     conn.close()
 
@@ -770,21 +781,129 @@ def complete_reminder(reminder_id):
     if "user_id" not in session:
         return jsonify({"error": "Please sign in"}), 401
 
+    user_id = session["user_id"]
+
     conn = get_db()
 
-    cursor = conn.execute("""
-        UPDATE reminders
-        SET completed = 1
-        WHERE id = ? AND user_id = ?
-    """, (reminder_id, session["user_id"]))
+    try:
+        # Check whether this reminder belongs to the user
+        reminder = conn.execute("""
+            SELECT id, completed
+            FROM reminders
+            WHERE id = ? AND user_id = ?
+        """, (reminder_id, user_id)).fetchone()
+
+        if reminder is None:
+            return jsonify({"error": "Reminder not found"}), 404
+
+        if reminder["completed"]:
+            return jsonify({
+                "message": "Already completed",
+                "already_completed": True
+            })
+
+        # Mark reminder completed
+        conn.execute("""
+            UPDATE reminders
+            SET completed = 1
+            WHERE id = ? AND user_id = ? AND completed = 0
+        """, (reminder_id, user_id))
+
+        # Create reward record if it doesn't exist
+        conn.execute("""
+            INSERT OR IGNORE INTO user_rewards
+            (user_id, completed_count, coins)
+            VALUES (?, 0, 0)
+        """, (user_id,))
+
+        # Increase completed reminder count
+        conn.execute("""
+            UPDATE user_rewards
+            SET completed_count = completed_count + 1
+            WHERE user_id = ?
+        """, (user_id,))
+
+        reward = conn.execute("""
+            SELECT completed_count, coins
+            FROM user_rewards
+            WHERE user_id = ?
+        """, (user_id,)).fetchone()
+
+        completed_count = reward["completed_count"]
+
+        # Award 10 coins for every 21 reminders
+        if completed_count % 21 == 0:
+
+            conn.execute("""
+                UPDATE user_rewards
+                SET coins = coins + 10
+                WHERE user_id = ?
+            """, (user_id,))
+
+            coins_earned = 10
+
+        else:
+            coins_earned = 0
+
+        conn.commit()
+
+        updated_reward = conn.execute("""
+            SELECT completed_count, coins
+            FROM user_rewards
+            WHERE user_id = ?
+        """, (user_id,)).fetchone()
+
+        return jsonify({
+            "message": "Reminder completed!",
+            "completed_count": updated_reward["completed_count"],
+            "coins": updated_reward["coins"],
+            "coins_earned": coins_earned
+        })
+
+    except Exception as error:
+        conn.rollback()
+        print("Reward error:", error)
+        return jsonify({"error": "Unable to complete reminder"}), 500
+
+    finally:
+        conn.close()
+
+
+
+@app.route("/api/rewards", methods=["GET"])
+def get_rewards():
+
+    if "user_id" not in session:
+        return jsonify({"error": "Please sign in"}), 401
+
+    user_id = session["user_id"]
+
+    conn = get_db()
+
+    conn.execute("""
+        INSERT OR IGNORE INTO user_rewards
+        (user_id, completed_count, coins)
+        VALUES (?, 0, 0)
+    """, (user_id,))
 
     conn.commit()
+
+    reward = conn.execute("""
+        SELECT completed_count, coins
+        FROM user_rewards
+        WHERE user_id = ?
+    """, (user_id,)).fetchone()
+
     conn.close()
 
-    if cursor.rowcount == 0:
-        return jsonify({"error": "Reminder not found"}), 404
+    completed = reward["completed_count"]
 
-    return jsonify({"message": "Reminder completed!"})
+    return jsonify({
+        "completed_count": completed,
+        "coins": reward["coins"],
+        "next_milestone": ((completed // 21) + 1) * 21,
+        "progress": completed % 21
+    })
 
 
 # ==========================================
@@ -879,6 +998,12 @@ def service_worker():
         "service-worker.js",
         mimetype="application/javascript"
     )
+
+
+print("\n========== PLANTCARE DEBUG ==========")
+print("APP FILE:", os.path.abspath(__file__))
+print("REWARDS ROUTE:", app.url_map)
+print("=====================================\n")
 
 
 if __name__ == "__main__":

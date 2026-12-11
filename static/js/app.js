@@ -404,30 +404,48 @@ async function loadReminders() {
 
                 card.append(heading, details, status);
 
-                if (!reminder.completed) {
-                    const button = document.createElement("button");
-                    button.textContent = "Mark Completed";
+               
+if (!reminder.completed) {
+    const button = document.createElement("button");
+    button.textContent = "Mark Completed";
+    button.className = "complete-button";
 
-                    button.addEventListener("click", async () => {
-                        try {
-                            const result = await fetch(
-                                `/api/reminders/${reminder.id}`,
-                                { method: "PATCH" }
-                            );
+    button.addEventListener("click", async () => {
+        const result = await fetch(
+            `/api/reminders/${reminder.id}`,
+            { method: "PATCH" }
+        );
 
-                            if (!result.ok) {
-                                throw new Error("Unable to complete reminder");
-                            }
+        if (result.ok) {
 
-                            await loadReminders();
+    const data = await result.json();
 
-                        } catch (error) {
-                            alert(error.message);
-                        }
-                    });
+    await loadReminders();
+    await loadRewardStats();
 
-                    card.appendChild(button);
-                }
+    if (data.coins_earned > 0) {
+        alert(
+            "🎉 Congratulations!\n\n" +
+            "You completed 21 reminders!\n" +
+            "You earned 10 PlantCare coins! 🪙"
+        );
+    }
+}
+    });
+
+    card.appendChild(button);
+}
+
+// DELETE BUTTON - AVAILABLE FOR ALL REMINDERS
+const deleteButton = document.createElement("button");
+deleteButton.textContent = "🗑 Delete";
+deleteButton.className = "delete-reminder-button";
+
+deleteButton.addEventListener("click", async () => {
+    await deleteReminder(reminder.id);
+});
+
+card.appendChild(deleteButton);
 
                 list.appendChild(card);
             });
@@ -443,6 +461,30 @@ async function loadReminders() {
     } catch (error) {
         list.textContent = "Unable to load reminders.";
         console.error("Reminder loading error:", error);
+    }
+}
+
+async function deleteReminder(id) {
+    const confirmed = confirm(
+        "Are you sure you want to delete this reminder?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+        const response = await fetch(`/api/reminders/${id}`, {
+            method: "DELETE"
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to delete reminder");
+        }
+
+        await loadReminders();
+
+    } catch (error) {
+        alert("Something went wrong while deleting the reminder.");
+        console.error(error);
     }
 }
 
@@ -651,6 +693,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     await loadPlants();
     await loadReminderPlants();
     await loadReminders();
+    await loadRewardStats();
 
     await registerServiceWorker();
 
@@ -664,8 +707,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 async function updateDashboardWidgets(reminders) {
 
     const schedule = document.getElementById("watering-schedule");
+    const fertilizerSchedule = document.getElementById("fertilizer-schedule-list");
     const upcoming = document.getElementById("upcoming-reminders");
-
     const wateringToday = document.getElementById("watering-today");
     const upcomingTasks = document.getElementById("upcoming-tasks");
     const plantHealth = document.getElementById("plant-health");
@@ -763,6 +806,63 @@ async function updateDashboardWidgets(reminders) {
             });
         }
     }
+    
+    // FERTILIZER SCHEDULE
+    if (fertilizerSchedule) {
+
+        fertilizerSchedule.innerHTML = "";
+
+        const fertilizerReminders = pending.filter(r =>
+            r.reminder_type === "Fertilizer"
+        );
+
+        if (!fertilizerReminders.length) {
+
+            fertilizerSchedule.innerHTML = `
+                <p class="empty-message">
+                    No fertilizer reminders scheduled 🌸
+                </p>
+            `;
+
+        } else {
+
+            fertilizerReminders.forEach(reminder => {
+
+                const card = document.createElement("div");
+                card.className = "task";
+
+                const icon = document.createElement("span");
+                icon.className = "task-icon";
+                icon.textContent = "🌸";
+
+                const details = document.createElement("div");
+
+                const name = document.createElement("strong");
+                name.textContent = reminder.plant_name;
+
+                const time = document.createElement("small");
+                time.textContent =
+                    reminder.reminder_date + " · " +
+                    reminder.reminder_time;
+
+                details.append(name, time);
+
+                const status = document.createElement("span");
+                status.className = "task-time";
+
+                status.textContent =
+                    reminder.reminder_date === today
+                        ? "Today"
+                        : reminder.reminder_date < today
+                            ? "Overdue"
+                            : "Upcoming";
+
+                card.append(icon, details, status);
+                fertilizerSchedule.appendChild(card);
+
+            });
+        }
+    }
 
     // UPCOMING REMINDERS
     if (upcoming) {
@@ -810,5 +910,69 @@ async function updateDashboardWidgets(reminders) {
 
             });
         }
+    }
+}
+
+// ==========================================
+// PLANTCARE REWARD SYSTEM
+// ==========================================
+
+async function loadRewardStats() {
+
+    const rewardBox = document.getElementById("reward-widget");
+
+    if (!rewardBox) {
+        console.error("Rewards section not found!");
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/rewards");
+
+        if (!response.ok) {
+            throw new Error("Unable to load rewards: " + response.status);
+        }
+
+        const data = await response.json();
+
+        const progress = data.progress;
+        const percentage = (progress / 21) * 100;
+
+        rewardBox.innerHTML = `
+            <div class="reward-card">
+
+                <div class="reward-stats">
+
+                    <div>
+                        <h3>${data.completed_count}</h3>
+                        <p>Completed Reminders</p>
+                    </div>
+
+                    <div>
+                        <h3>🪙 ${data.coins}</h3>
+                        <p>Total Coins</p>
+                    </div>
+
+                </div>
+
+                <h3>🌱 21 Reminder Challenge</h3>
+
+                <p>${progress} / 21 reminders completed</p>
+
+                <div class="reward-progress">
+                    <div style="width: ${percentage}%"></div>
+                </div>
+
+                <p>
+                    ${21 - progress} more reminders to earn
+                    your next 10 coins!
+                </p>
+
+            </div>
+        `;
+
+    } catch (error) {
+        rewardBox.textContent = "Unable to load rewards. Please refresh.";
+        console.error("Reward loading error:", error);
     }
 }
