@@ -505,3 +505,622 @@ a {
         padding: 22px;
     }
 }
+
+/* =================================
+   PLANTCARE PREMIUM WELCOME PAGE
+================================= */
+
+.welcome-container {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    background: #f8f7ef;
+    font-family: 'DM Sans', sans-serif;
+    overflow: hidden;
+}
+
+/* LEFT IMAGE */
+
+.welcome-image {
+    min-height: 100vh;
+    position: relative;
+    background:
+        linear-gradient(
+            180deg,
+            rgba(13, 43, 29, 0.12),
+            rgba(13, 43, 29, 0.76)
+        ),
+        url('https://images.unsplash.com/photo-1497250681960-ef046c08a56e?auto=format&fit=crop&w=1400&q=90');
+
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: stretch;
+}
+
+.image-overlay {
+    width: 100%;
+    padding: 48px 55px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: white;
+}
+
+.image-brand {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.image-message {
+    max-width: 520px;
+}
+
+.image-tag {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: #d9e7c9;
+    font-weight: 700;
+}
+
+.image-message h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(48px, 5.5vw, 76px);
+    line-height: 1.12;
+    margin: 22px 0;
+    color: #ffffff;
+}
+
+.image-message p {
+    font-size: 16px;
+    line-height: 1.9;
+    max-width: 400px;
+    color: #edf3e9;
+}
+
+.image-bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: #e3eddf;
+}
+
+/* RIGHT SIDE */
+
+.welcome-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 55px clamp(30px, 6vw, 90px);
+    background:
+        radial-gradient(circle at top right, #e9efdf 0, transparent 35%),
+        #f8f7ef;
+}
+
+.auth-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #234b35;
+    font-size: 25px;
+    font-weight: 700;
+    margin-bottom: 75px;
+}
+
+.logo-icon {
+    font-size: 29px;
+}
+
+.welcome-text {
+    max-width: 510px;
+}
+
+.eyebrow {
+    color: #66815d;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+}
+
+.welcome-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(38px, 4vw, 55px);
+    line-height: 1.2;
+    color: #233f2d;
+    margin: 20px 0;
+}
+
+.welcome-text h1 span {
+    color: #78966a;
+    display: block;
+}
+
+.welcome-description {
+    color: #758174;
+    font-size: 15px;
+    line-height: 1.9;
+    margin-bottom: 28px;
+}
+
+/* FEATURES */
+
+.welcome-features {
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+    margin: 30px 0 35px;
+}
+
+.welcome-feature {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.welcome-feature > span {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: #e8eee1;
+    color: #55784f;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+}
+
+.welcome-feature strong {
+    display: block;
+    color: #304b35;
+    font-size: 14px;
+    margin-bottom: 4px;
+}
+
+.welcome-feature small {
+    color: #899184;
+    font-size: 12px;
+}
+
+/* BUTTONS */
+
+.primary-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #315b3d;
+    color: white !important;
+    text-decoration: none;
+    padding: 17px 23px;
+    border-radius: 13px;
+    font-size: 15px;
+    font-weight: 600;
+    box-shadow: 0 10px 24px rgba(49, 91, 61, 0.16);
+    transition: 0.3s ease;
+}
+
+.primary-btn:hover {
+    background: #23462e;
+    transform: translateY(-3px);
+    box-shadow: 0 14px 28px rgba(49, 91, 61, 0.23);
+}
+
+.primary-btn span {
+    font-size: 21px;
+}
+
+.secondary-btn {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+    color: #788477 !important;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.secondary-btn strong {
+    color: #315b3d;
+    margin-left: 4px;
+}
+
+.secondary-btn:hover strong {
+    text-decoration: underline;
+}
+
+.welcome-footer {
+    text-align: center;
+    margin-top: 38px;
+    font-size: 12px;
+    color: #9a9f91;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 850px) {
+    .welcome-container {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome-image {
+        min-height: 360px;
+    }
+
+    .image-overlay {
+        padding: 30px;
+    }
+
+    .image-message h1 {
+        font-size: 48px;
+    }
+
+    .image-bottom {
+        margin-top: 30px;
+    }
+
+    .welcome-content {
+        padding: 45px 30px;
+    }
+
+    .auth-logo {
+        margin-bottom: 45px;
+    }
+}
+
+@media (max-width: 480px) {
+    .welcome-image {
+        min-height: 320px;
+    }
+
+    .image-message h1 {
+        font-size: 42px;
+    }
+
+    .welcome-content {
+        padding: 35px 22px;
+    }
+
+    .welcome-text h1 {
+        font-size: 38px;
+    }
+}
+
+/* =====================================
+   PLANTCARE PREMIUM SIGN IN / SIGN UP
+===================================== */
+
+.premium-auth-container {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #f8f7ef;
+    font-family: 'DM Sans', sans-serif;
+}
+
+/* LEFT BOTANICAL IMAGE */
+
+.premium-auth-image {
+    min-height: 100vh;
+    padding: 48px 55px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: white;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(12, 39, 25, 0.25),
+            rgba(12, 39, 25, 0.78)
+        ),
+        url('https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1400&q=90');
+
+    background-size: cover;
+    background-position: center;
+}
+
+.premium-image-top {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.premium-image-message span {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: #dce9d2;
+}
+
+.premium-image-message h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(48px, 5vw, 72px);
+    line-height: 1.12;
+    margin: 20px 0;
+}
+
+.premium-image-message p {
+    font-size: 15px;
+    line-height: 1.8;
+    color: #e5eee1;
+}
+
+.premium-image-bottom {
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: #e5eee1;
+}
+
+/* RIGHT SIDE */
+
+.premium-auth-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 45px 35px;
+
+    background:
+        radial-gradient(circle at top right, #e9efdf, transparent 38%),
+        #f8f7ef;
+}
+
+.premium-auth-logo {
+    text-decoration: none;
+    color: #315b3d;
+    font-size: 25px;
+    font-weight: 700;
+    margin-bottom: 55px;
+    align-self: flex-start;
+    margin-left: max(0px, calc((100% - 440px) / 2));
+}
+
+.premium-auth-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 42px;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid #e8ebdf;
+    border-radius: 22px;
+    box-shadow: 0 18px 55px rgba(40, 67, 44, 0.08);
+}
+
+.premium-eyebrow {
+    color: #78966a;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+}
+
+.premium-auth-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 39px;
+    color: #294532;
+    margin: 15px 0 10px;
+}
+
+.premium-auth-card h2 span {
+    color: #78966a;
+}
+
+.premium-form-subtitle {
+    color: #858d7e;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 30px;
+}
+
+/* INPUT FIELDS */
+
+.premium-form-group {
+    margin-bottom: 22px;
+}
+
+.premium-form-group label {
+    display: block;
+    color: #405642;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.premium-form-group input {
+    width: 100%;
+    box-sizing: border-box;
+    height: 53px;
+    padding: 0 16px;
+    border: 1px solid #e1e7dc;
+    border-radius: 11px;
+    background: #fbfcf8;
+    color: #304b35;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: 0.25s;
+}
+
+.premium-form-group input:focus {
+    border-color: #78966a;
+    box-shadow: 0 0 0 4px rgba(120, 150, 106, 0.12);
+}
+
+.premium-form-group input::placeholder {
+    color: #aab2a4;
+}
+
+/* PASSWORD SHOW / HIDE */
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper input {
+    padding-right: 65px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #62805a;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* SIGN IN BUTTON */
+
+.premium-submit-btn {
+    width: 100%;
+    height: 54px;
+    border: none;
+    border-radius: 11px;
+    background: #315b3d;
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+    margin-top: 12px;
+    transition: 0.3s ease;
+    box-shadow: 0 9px 20px rgba(49, 91, 61, 0.15);
+}
+
+.premium-submit-btn:hover {
+    background: #23462e;
+    transform: translateY(-2px);
+}
+
+.premium-submit-btn span {
+    font-size: 21px;
+}
+
+/* LINKS AND MESSAGES */
+
+.premium-switch {
+    text-align: center;
+    color: #899184;
+    font-size: 13px;
+    margin-top: 28px;
+}
+
+.premium-switch a {
+    color: #315b3d;
+    font-weight: 700;
+    text-decoration: none;
+    margin-left: 4px;
+}
+
+.premium-switch a:hover {
+    text-decoration: underline;
+}
+
+.premium-back-link {
+    display: block;
+    text-align: center;
+    margin-top: 22px;
+    color: #788477;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.premium-back-link:hover {
+    color: #315b3d;
+}
+
+.premium-message {
+    background: #f8e9e4;
+    color: #9a4939;
+    border: 1px solid #efd2c9;
+    border-radius: 9px;
+    padding: 12px 14px;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.premium-auth-footer {
+    text-align: center;
+    color: #a0a596;
+    font-size: 11px;
+    margin-top: 32px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+    .premium-auth-container {
+        grid-template-columns: 1fr;
+    }
+
+    .premium-auth-image {
+        min-height: 320px;
+        padding: 30px;
+    }
+
+    .premium-image-message h1 {
+        font-size: 46px;
+    }
+
+    .premium-auth-content {
+        padding: 40px 22px;
+    }
+
+    .premium-auth-logo {
+        margin: 0 auto 35px;
+        align-self: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .premium-auth-card {
+        padding: 28px 22px;
+    }
+
+    .premium-auth-card h2 {
+        font-size: 33px;
+    }
+
+    .premium-auth-image {
+        min-height: 280px;
+    }
+}
+
+/* PREMIUM SIGNUP PAGE */
+
+.signup-image {
+    background-position: center;
+    background-image:
+        linear-gradient(
+            180deg,
+            rgba(12, 39, 25, 0.25),
+            rgba(12, 39, 25, 0.78)
+        ),
+        url('https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=1400&q=90');
+}
+
+.signup-card {
+    padding-top: 32px;
+    padding-bottom: 32px;
+}
+
+.signup-card .premium-form-group {
+    margin-bottom: 16px;
+}
+
+.signup-card .premium-form-subtitle {
+    margin-bottom: 22px;
+}
+
+.signup-card .premium-auth-footer {
+    margin-top: 24px;
+}
+

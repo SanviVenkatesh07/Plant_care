@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,49 +7,111 @@
 
     <title>Welcome | PlantCare</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet"
-    href="{{ url_for('static', filename='css/auth.css') }}?v=2">
+    href="{{ url_for('static', filename='css/auth.css') }}?v=3">
 </head>
 
 <body>
 
 <div class="welcome-container">
 
+    <!-- LEFT BOTANICAL IMAGE -->
     <div class="welcome-image">
         <div class="image-overlay">
-            <h1>Bring Nature Closer. 🌿</h1>
-            <p>
-                Nurture your plants, build healthy habits
-                and create your own little green paradise.
-            </p>
+
+            <div class="image-brand">🌿 PLANTCARE</div>
+
+            <div class="image-message">
+                <span class="image-tag">GROW SOMETHING BEAUTIFUL</span>
+
+                <h1>Bring Nature<br>Closer.</h1>
+
+                <p>
+                    A little care goes a long way.
+                    Create healthier plants and a greener,
+                    happier space every day.
+                </p>
+            </div>
+
+            <div class="image-bottom">
+                <span>✦ A greener lifestyle starts here</span>
+                <span>EST. WITH LOVE FOR PLANTS</span>
+            </div>
+
         </div>
     </div>
 
+
+    <!-- RIGHT WELCOME CONTENT -->
     <div class="welcome-content">
 
-        <div class="auth-logo">🌿 PlantCare</div>
+        <div class="auth-logo">
+            <span class="logo-icon">🌿</span>
+            <span>PlantCare</span>
+        </div>
 
         <div class="welcome-text">
-            <span class="eyebrow">YOUR PERSONAL PLANT COMPANION</span>
 
-            <h1>Every plant deserves a little love.</h1>
+            <span class="eyebrow">
+                YOUR PERSONAL PLANT COMPANION
+            </span>
 
-            <p>
-                Keep your plants happy and healthy with
-                personalized care schedules and timely reminders.
+            <h1>
+                Every plant deserves
+                <span>a little love.</span>
+            </h1>
+
+            <p class="welcome-description">
+                Make plant parenting effortless.
+                Organize your plant collection, receive timely
+                care reminders and discover smarter ways
+                to keep your plants thriving.
             </p>
 
+            <div class="welcome-features">
+
+                <div class="welcome-feature">
+                    <span>✿</span>
+                    <div>
+                        <strong>Personalized Plant Care</strong>
+                        <small>Keep all your plants organized.</small>
+                    </div>
+                </div>
+
+                <div class="welcome-feature">
+                    <span>☀</span>
+                    <div>
+                        <strong>Weather-Based Guidance</strong>
+                        <small>Make smarter daily care decisions.</small>
+                    </div>
+                </div>
+
+                <div class="welcome-feature">
+                    <span>♡</span>
+                    <div>
+                        <strong>Timely Care Reminders</strong>
+                        <small>Never miss a watering day.</small>
+                    </div>
+                </div>
+
+            </div>
+
             <a href="{{ url_for('signup') }}" class="primary-btn">
-                Create an Account →
+                Get Started <span>→</span>
             </a>
 
             <a href="{{ url_for('login') }}" class="secondary-btn">
-                Sign In
+                Already have an account? <strong>Sign In</strong>
             </a>
 
             <p class="welcome-footer">
                 Made with 💚 for every plant lover.
             </p>
+
         </div>
 
     </div>

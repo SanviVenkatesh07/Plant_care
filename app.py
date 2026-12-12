@@ -18,19 +18,37 @@ from flask import (
     url_for, session, flash, jsonify
 )
 
-app = Flask(__name__)
-app.secret_key = "plantcare-development-secret-key"
 
-DATABASE = os.path.join(app.root_path, "plantcare.db")
-UPLOAD_FOLDER = os.path.join(app.root_path, "static/uploads")
+app = Flask(__name__)
+
+# Secret key: set SECRET_KEY in Render
+app.secret_key = os.environ.get(
+    "SECRET_KEY",
+    "plantcare-local-development-key"
+)
+
+# Database and uploads
+DATABASE = os.environ.get(
+    "DATABASE_PATH",
+    os.path.join(app.root_path, "plantcare.db")
+)
+
+UPLOAD_FOLDER = os.environ.get(
+    "UPLOAD_FOLDER",
+    os.path.join(app.root_path, "static/uploads")
+)
+
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
-app.config["VAPID_PRIVATE_KEY"] = os.path.join(
-    app.root_path, "vapid_private.pem"
+# VAPID private key
+app.config["VAPID_PRIVATE_KEY"] = os.environ.get(
+    "VAPID_PRIVATE_KEY_PATH",
+    os.path.join(app.root_path, "vapid_private.pem")
 )
 
+# VAPID public key
 app.config["VAPID_PUBLIC_KEY"] = (
     "BAPI4ldy0Qa6MFh28UFSrjzOwdbrchuiEXdjKzfI8b2hc0h7d7SIgO3-v2Gh6LApp8dy1ZSurulZPfNZgQDVGyk"
 )
@@ -42,6 +60,7 @@ app.config["VAPID_CLAIMS"] = {
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 TIMEZONE = ZoneInfo("Asia/Kolkata")
+
 
 
 # ==========================================

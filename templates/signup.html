@@ -1,79 +1,184 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Create Account | PlantCare</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet"
-href="{{ url_for('static', filename='css/auth.css') }}?v=2">
+    href="{{ url_for('static', filename='css/auth.css') }}?v=5">
 </head>
 
 <body>
 
-<div class="auth-container">
+<div class="premium-auth-container">
 
-    <div class="auth-brand">
-        <a href="/" class="auth-logo">🌿 PlantCare</a>
+    <!-- LEFT BOTANICAL SIDE -->
+    <div class="premium-auth-image signup-image">
 
-        <div>
-            <h1>Grow something beautiful.</h1>
-            <p>Your plant-care journey starts here.</p>
+        <div class="premium-image-top">
+            🌿 PLANTCARE
         </div>
+
+        <div class="premium-image-message">
+            <span>BEGIN YOUR GREEN JOURNEY</span>
+
+            <h1>Grow your<br>own little<br>paradise.</h1>
+
+            <p>
+                Discover the joy of nurturing nature.
+                One plant, one day and one beautiful
+                moment at a time.
+            </p>
+        </div>
+
+        <div class="premium-image-bottom">
+            ✦ Your greener tomorrow begins today.
+        </div>
+
     </div>
 
-    <div class="auth-form-section">
 
-        <div class="auth-form">
+    <!-- RIGHT SIGNUP SIDE -->
+    <div class="premium-auth-content">
 
-            <span class="eyebrow">JOIN OUR GREEN COMMUNITY</span>
+        <a href="/" class="premium-auth-logo">
+            🌿 PlantCare
+        </a>
 
-            <h2>Create Account</h2>
-            <p class="form-subtitle">Start caring for your plants today.</p>
+        <div class="premium-auth-card signup-card">
+
+            <span class="premium-eyebrow">
+                JOIN OUR GREEN COMMUNITY
+            </span>
+
+            <h2>Let's get <span>growing.</span></h2>
+
+            <p class="premium-form-subtitle">
+                Create your account and start your plant-care journey.
+            </p>
 
             {% with messages = get_flashed_messages() %}
                 {% for message in messages %}
-                    <div class="message">{{ message }}</div>
+                    <div class="premium-message">
+                        {{ message }}
+                    </div>
                 {% endfor %}
             {% endwith %}
 
             <form method="POST">
 
-                <label>Full Name</label>
-                <input type="text" name="name"
-                       placeholder="Enter your full name" required>
+                <div class="premium-form-group">
+                    <label for="name">Full Name</label>
 
-                <label>Email Address</label>
-                <input type="email" name="email"
-                       placeholder="Enter your email" required>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter your full name"
+                        autocomplete="name"
+                        required>
+                </div>
 
-                <label>Password</label>
-                <input type="password" name="password"
-                       placeholder="Minimum 8 characters"
-                       minlength="8" required>
+                <div class="premium-form-group">
+                    <label for="signup-email">Email Address</label>
 
-                <label>Confirm Password</label>
-                <input type="password" name="confirm_password"
-                       placeholder="Re-enter your password" required>
+                    <input
+                        type="email"
+                        id="signup-email"
+                        name="email"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        required>
+                </div>
 
-                <button type="submit" class="primary-btn">
-                    Create Account →
+                <div class="premium-form-group">
+                    <label for="signup-password">Password</label>
+
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="signup-password"
+                            name="password"
+                            placeholder="Minimum 8 characters"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required>
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            onclick="toggleSignupPassword('signup-password', this)">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <div class="premium-form-group">
+                    <label for="confirm-password">Confirm Password</label>
+
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="confirm-password"
+                            name="confirm_password"
+                            placeholder="Re-enter your password"
+                            autocomplete="new-password"
+                            required>
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            onclick="toggleSignupPassword('confirm-password', this)">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="premium-submit-btn">
+                    Create Account <span>→</span>
                 </button>
 
             </form>
 
-            <p class="switch-text">
+            <div class="premium-switch">
                 Already have an account?
                 <a href="{{ url_for('login') }}">Sign In</a>
-            </p>
+            </div>
 
-            <a href="/" class="back-link">← Back to Home</a>
+            <a href="/" class="premium-back-link">
+                ← Back to Home
+            </a>
+
+            <div class="premium-auth-footer">
+                Made with 💚 for every plant lover.
+            </div>
 
         </div>
 
     </div>
 
 </div>
+
+<script>
+function toggleSignupPassword(id, button) {
+    const password = document.getElementById(id);
+
+    if (password.type === "password") {
+        password.type = "text";
+        button.textContent = "Hide";
+    } else {
+        password.type = "password";
+        button.textContent = "Show";
+    }
+}
+</script>
 
 </body>
 </html>

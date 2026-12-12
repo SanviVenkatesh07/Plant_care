@@ -1,72 +1,148 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Sign In | PlantCare</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet"
-href="{{ url_for('static', filename='css/auth.css') }}?v=2">
+    href="{{ url_for('static', filename='css/auth.css') }}?v=4">
 </head>
 
 <body>
 
-<div class="auth-container">
+<div class="premium-auth-container">
 
-    <div class="auth-brand">
-        <a href="/" class="auth-logo">🌿 PlantCare</a>
+    <!-- LEFT BOTANICAL SIDE -->
+    <div class="premium-auth-image">
 
-        <div>
-            <h1>Your plants missed you!</h1>
-            <p>Let's continue growing together.</p>
+        <div class="premium-image-top">
+            🌿 PLANTCARE
         </div>
+
+        <div class="premium-image-message">
+            <span>GROW WITH LOVE</span>
+            <h1>Your little<br>green world<br>awaits.</h1>
+            <p>
+                Every leaf tells a story.
+                Let's continue yours.
+            </p>
+        </div>
+
+        <div class="premium-image-bottom">
+            ✦ Nurture. Grow. Flourish.
+        </div>
+
     </div>
 
-    <div class="auth-form-section">
 
-        <div class="auth-form">
+    <!-- RIGHT LOGIN SIDE -->
+    <div class="premium-auth-content">
 
-            <span class="eyebrow">WELCOME BACK</span>
+        <a href="/" class="premium-auth-logo">
+            🌿 PlantCare
+        </a>
 
-            <h2>Sign In</h2>
-            <p class="form-subtitle">
-                Enter your details to access your garden.
+        <div class="premium-auth-card">
+
+            <span class="premium-eyebrow">
+                WELCOME BACK
+            </span>
+
+            <h2>Good to see you <span>again.</span></h2>
+
+            <p class="premium-form-subtitle">
+                Sign in to continue caring for your plants.
             </p>
 
             {% with messages = get_flashed_messages() %}
                 {% for message in messages %}
-                    <div class="message">{{ message }}</div>
+                    <div class="premium-message">
+                        {{ message }}
+                    </div>
                 {% endfor %}
             {% endwith %}
 
             <form method="POST">
 
-                <label>Email Address</label>
-                <input type="email" name="email"
-                       placeholder="Enter your email" required>
+                <div class="premium-form-group">
+                    <label for="email">Email Address</label>
 
-                <label>Password</label>
-                <input type="password" name="password"
-                       placeholder="Enter your password" required>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        required>
+                </div>
 
-                <button type="submit" class="primary-btn">
-                    Sign In →
+                <div class="premium-form-group">
+                    <label for="password">Password</label>
+
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required>
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            onclick="togglePassword()">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="premium-submit-btn">
+                    Sign In <span>→</span>
                 </button>
 
             </form>
 
-            <p class="switch-text">
+            <div class="premium-switch">
                 New to PlantCare?
-                <a href="{{ url_for('signup') }}">Create Account</a>
-            </p>
+                <a href="{{ url_for('signup') }}">Create an Account</a>
+            </div>
 
-            <a href="/" class="back-link">← Back to Home</a>
+            <a href="/" class="premium-back-link">
+                ← Back to Home
+            </a>
+
+            <div class="premium-auth-footer">
+                Made with 💚 for every plant lover.
+            </div>
 
         </div>
 
     </div>
 
 </div>
+
+<script>
+function togglePassword() {
+    const password = document.getElementById("password");
+    const button = document.querySelector(".password-toggle");
+
+    if (password.type === "password") {
+        password.type = "text";
+        button.textContent = "Hide";
+    } else {
+        password.type = "password";
+        button.textContent = "Show";
+    }
+}
+</script>
 
 </body>
 </html>
