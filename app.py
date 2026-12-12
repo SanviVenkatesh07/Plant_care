@@ -5,6 +5,9 @@ import json
 from datetime import datetime
 from flask import send_from_directory
 from zoneinfo import ZoneInfo
+from urllib.request import urlopen
+from urllib.parse import urlencode
+
 
 from apscheduler.schedulers.background import BackgroundScheduler
 from pywebpush import webpush, WebPushException
@@ -463,6 +466,172 @@ def dashboard():
         user_name=session.get("user_name", "Plant Lover")
     )
 
+
+# ==========================================
+# PLANTCARE WEATHER ASSISTANT
+# ==========================================
+
+@app.route("/api/weather")
+def get_weather():
+
+    if "user_id" not in session:
+        return jsonify({"error": "Please sign in"}), 401
+
+    area = request.args.get("area", "").strip()
+
+    if not area:
+        return jsonify({"error": "Please enter your area"}), 400
+
+    try:
+        # FIND LOCATION
+        geo_url = (
+            "https://geocoding-api.open-meteo.com/v1/search?"
+            + urlencode({
+                "name": area,
+                "count": 1,
+                "language": "en",
+                "format": "json"
+            })
+        )
+
+        with urlopen(geo_url, timeout=10) as response:
+            location_data = json.loads(response.read().decode())
+
+        locations = location_data.get("results", [])
+
+        if not locations:
+            return jsonify({
+                "error": "Area not found. Please check the spelling."
+            }), 404
+
+        location = locations[0]
+
+        latitude = location["latitude"]
+        longitude = location["longitude"]
+
+        # GET WEATHER FORECAST
+        weather_url = (
+            "https://api.open-meteo.com/v1/forecast?"
+            + urlencode({
+                "latitude": latitude,
+                "longitude": longitude,
+                "current": (
+                    "temperature_2m,"
+                    "relative_humidity_2m,"
+                    "precipitation,"
+                    "weather_code,"
+                    "wind_speed_10m"
+                ),
+                "daily": (
+                    "precipitation_sum,"
+                    "precipitation_probability_max,"
+                    "temperature_2m_max"
+                ),
+                "forecast_days": 1,
+                "timezone": "auto"
+            })
+        )
+
+        with urlopen(weather_url, timeout=10) as response:
+            weather_data = json.loads(response.read().decode())
+
+        current = weather_data["current"]
+        daily = weather_data["daily"]
+
+        temperature = current["temperature_2m"]
+        rain = daily["precipitation_sum"][0] or 0
+        rain_probability = (
+            daily["precipitation_probability_max"][0] or 0
+        )
+
+        weather_code = current["weather_code"]
+
+        # WEATHER DESCRIPTION
+        descriptions = {
+            0: "Clear Sky ☀️",
+            1: "Mainly Clear 🌤️",
+            2: "Partly Cloudy ⛅",
+            3: "Cloudy ☁️",
+            45: "Foggy 🌫️",
+            48: "Foggy 🌫️",
+            51: "Light Drizzle 🌦️",
+            53: "Drizzle 🌦️",
+            55: "Heavy Drizzle 🌧️",
+            61: "Light Rain 🌧️",
+            63: "Moderate Rain 🌧️",
+            65: "Heavy Rain 🌧️",
+            71: "Light Snow ❄️",
+            73: "Snow ❄️",
+            75: "Heavy Snow ❄️",
+            80: "Rain Showers 🌦️",
+            81: "Rain Showers 🌧️",
+            82: "Heavy Rain Showers 🌧️",
+            95: "Thunderstorm ⛈️",
+            96: "Thunderstorm with Hail ⛈️",
+            99: "Severe Thunderstorm ⛈️"
+        }
+
+        description = descriptions.get(
+            weather_code, "Variable Weather"
+        )
+
+        # WATERING ADVICE
+        if rain >= 2 or rain_probability >= 70:
+            watering = "SKIP OR CHECK SOIL"
+            watering_advice = (
+                "Rain is expected. Check the soil before watering. "
+                "Skip today's watering if the soil is already moist."
+            )
+
+        elif temperature >= 35:
+            watering = "CHECK SOIL"
+            watering_advice = (
+                "It is very hot today. Check soil moisture and "
+                "water if needed, preferably during the cooler hours."
+            )
+
+        else:
+            watering = "WATER IF NEEDED"
+            watering_advice = (
+                "No strong rain signal is forecast. Check the top "
+                "layer of soil and water if your plant needs it."
+            )
+
+        # FERTILIZER ADVICE
+        if temperature >= 35 or rain >= 10 or weather_code >= 95:
+            fertilizer = "POSTPONE IF POSSIBLE"
+            fertilizer_advice = (
+                "Weather conditions may stress plants or wash away "
+                "fertilizer. Consider postponing until conditions improve."
+            )
+        else:
+            fertilizer = "CHECK PLANT SCHEDULE"
+            fertilizer_advice = (
+                "Weather looks reasonably suitable, but fertilize "
+                "only if your plant's normal care schedule requires it."
+            )
+
+        return jsonify({
+            "location": location["name"],
+            "country": location.get("country", ""),
+            "temperature": temperature,
+            "humidity": current["relative_humidity_2m"],
+            "wind": current["wind_speed_10m"],
+            "description": description,
+            "rain": rain,
+            "rain_probability": rain_probability,
+            "watering": watering,
+            "watering_advice": watering_advice,
+            "fertilizer": fertilizer,
+            "fertilizer_advice": fertilizer_advice
+        })
+
+    except Exception as error:
+        print("Weather API error:", error)
+
+        return jsonify({
+            "error": "Unable to fetch weather. Please try again."
+        }), 502
 
 # ==========================================
 # GET PLANTS

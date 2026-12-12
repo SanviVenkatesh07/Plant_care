@@ -2327,3 +2327,209 @@ html {
         grid-template-columns: 1fr 1fr;
     }
 }
+
+/* ==========================================
+   PLANTCARE WEATHER ASSISTANT
+========================================== */
+
+.weather-section {
+    background: #ffffff;
+    border: 1px solid #e4ecdf;
+    border-radius: 20px;
+    padding: 28px;
+    margin: 30px 0;
+    box-shadow: 0 8px 25px rgba(40, 70, 45, 0.05);
+}
+
+.weather-heading h2 {
+    color: #244d38;
+    font-size: 25px;
+    margin: 8px 0;
+}
+
+.weather-heading p {
+    color: #849187;
+    font-size: 13px;
+}
+
+.weather-tag {
+    color: #54835e;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.weather-search {
+    display: flex;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.weather-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #dce6dc;
+    border-radius: 10px;
+    font-family: inherit;
+    outline: none;
+}
+
+.weather-search input:focus {
+    border-color: #397653;
+}
+
+.weather-search button {
+    padding: 14px 20px;
+    background: #397653;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.weather-search button:hover {
+    background: #244d38;
+}
+
+.weather-search button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.weather-status {
+    color: #849187;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+.weather-results[hidden] {
+    display: none !important;
+}
+
+.weather-main-card {
+    margin-top: 22px;
+    padding: 25px;
+    border-radius: 16px;
+    background: linear-gradient(120deg, #e4f2e5, #f4f8eb);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.weather-main-card h2 {
+    font-size: 43px;
+    color: #244d38;
+    margin: 10px 0;
+}
+
+.weather-main-card p {
+    color: #55745d;
+    font-size: 13px;
+}
+
+.weather-sun {
+    font-size: 55px;
+}
+
+.weather-details-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.weather-detail {
+    background: #f7faf5;
+    border: 1px solid #e8eee5;
+    padding: 17px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.weather-detail span {
+    font-size: 12px;
+    color: #849187;
+}
+
+.weather-detail strong {
+    font-size: 19px;
+    color: #315e43;
+}
+
+.weather-advice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 18px;
+}
+
+.weather-advice {
+    padding: 20px;
+    border-radius: 13px;
+    border: 1px solid #e5ecdf;
+}
+
+.watering-advice {
+    background: #eff7f9;
+}
+
+.fertilizer-advice {
+    background: #f5f3fa;
+}
+
+.weather-advice h3 {
+    font-size: 15px;
+    margin-bottom: 12px;
+    color: #315e43;
+}
+
+.weather-advice strong {
+    display: block;
+    font-size: 15px;
+    color: #397653;
+    margin-bottom: 9px;
+}
+
+.weather-advice p {
+    font-size: 12px;
+    line-height: 1.7;
+    color: #718076;
+}
+
+.weather-disclaimer {
+    font-size: 11px;
+    line-height: 1.6;
+    color: #849187;
+    margin-top: 18px;
+}
+
+@media (max-width: 750px) {
+    .weather-section {
+        padding: 19px;
+    }
+
+    .weather-search {
+        flex-direction: column;
+    }
+
+    .weather-search button {
+        width: 100%;
+    }
+
+    .weather-details-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .weather-advice-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .weather-main-card h2 {
+        font-size: 35px;
+    }
+}

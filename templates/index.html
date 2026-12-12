@@ -113,6 +113,97 @@
         </section>
 
 
+<!-- =====================================
+     PLANTCARE WEATHER ASSISTANT
+===================================== -->
+
+<section class="weather-section" id="weather">
+
+    <div class="weather-heading">
+        <div>
+            <span class="weather-tag">SMART PLANT CARE</span>
+            <h2>🌤️ Weather Assistant</h2>
+            <p>Check your local weather and plan your plant care.</p>
+        </div>
+    </div>
+
+    <div class="weather-search">
+        <input
+            type="text"
+            id="weather-area"
+            placeholder="Enter your area (e.g. Hubballi)"
+            value="Hubballi"
+        >
+
+        <button type="button" id="weather-search-btn">
+            Check Weather →
+        </button>
+    </div>
+
+    <p id="weather-status" class="weather-status">
+        Enter your area and check today's weather.
+    </p>
+
+    <div id="weather-results" class="weather-results" hidden>
+
+        <div class="weather-main-card">
+            <div>
+                <p id="weather-location">Your Location</p>
+                <h2 id="weather-temperature">--°C</h2>
+                <p id="weather-description">Weather conditions</p>
+            </div>
+            <div class="weather-sun">🌤️</div>
+        </div>
+
+        <div class="weather-details-grid">
+
+            <div class="weather-detail">
+                <span>💧 Humidity</span>
+                <strong id="weather-humidity">--%</strong>
+            </div>
+
+            <div class="weather-detail">
+                <span>🌧️ Rainfall</span>
+                <strong id="weather-rain">-- mm</strong>
+            </div>
+
+            <div class="weather-detail">
+                <span>☔ Rain Probability</span>
+                <strong id="weather-rain-probability">--%</strong>
+            </div>
+
+            <div class="weather-detail">
+                <span>💨 Wind Speed</span>
+                <strong id="weather-wind">-- km/h</strong>
+            </div>
+
+        </div>
+
+        <div class="weather-advice-grid">
+
+            <div class="weather-advice watering-advice">
+                <h3>💧 Watering Advice</h3>
+                <strong id="weather-watering">--</strong>
+                <p id="weather-watering-text"></p>
+            </div>
+
+            <div class="weather-advice fertilizer-advice">
+                <h3>🌸 Fertilizer Advice</h3>
+                <strong id="weather-fertilizer">--</strong>
+                <p id="weather-fertilizer-text"></p>
+            </div>
+
+        </div>
+
+        <p class="weather-disclaimer">
+            🌱 Weather-based guidance only. Always check soil moisture
+            and your plant's individual care requirements.
+        </p>
+
+    </div>
+
+</section>
+
         <!-- STATISTICS -->
         <section class="stats-grid">
 

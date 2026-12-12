@@ -976,3 +976,113 @@ async function loadRewardStats() {
         console.error("Reward loading error:", error);
     }
 }
+
+// ==========================================
+// PLANTCARE WEATHER ASSISTANT
+// ==========================================
+
+const weatherButton = document.getElementById("weather-search-btn");
+
+async function checkWeather() {
+
+    const areaInput = document.getElementById("weather-area");
+    const status = document.getElementById("weather-status");
+    const results = document.getElementById("weather-results");
+
+    if (!areaInput || !status || !results) return;
+
+    const area = areaInput.value.trim();
+
+    if (!area) {
+        status.textContent = "Please enter your area.";
+        results.hidden = true;
+        return;
+    }
+
+    weatherButton.disabled = true;
+    weatherButton.textContent = "Checking...";
+    status.textContent = "Fetching your local weather... 🌤️";
+    results.hidden = true;
+
+    try {
+
+        const response = await fetch(
+            "/api/weather?area=" + encodeURIComponent(area)
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to fetch weather.");
+        }
+
+        document.getElementById("weather-location").textContent =
+            data.location + (data.country ? ", " + data.country : "");
+
+        document.getElementById("weather-temperature").textContent =
+            data.temperature + "°C";
+
+        document.getElementById("weather-description").textContent =
+            data.description;
+
+        document.getElementById("weather-humidity").textContent =
+            data.humidity + "%";
+
+        document.getElementById("weather-rain").textContent =
+            data.rain + " mm";
+
+        document.getElementById("weather-rain-probability").textContent =
+            data.rain_probability + "%";
+
+        document.getElementById("weather-wind").textContent =
+            data.wind + " km/h";
+
+        document.getElementById("weather-watering").textContent =
+            data.watering;
+
+        document.getElementById("weather-watering-text").textContent =
+            data.watering_advice;
+
+        document.getElementById("weather-fertilizer").textContent =
+            data.fertilizer;
+
+        document.getElementById("weather-fertilizer-text").textContent =
+            data.fertilizer_advice;
+
+        results.hidden = false;
+
+        status.textContent = "Weather updated successfully! 🌿";
+
+    } catch (error) {
+
+        status.textContent = error.message;
+        results.hidden = true;
+
+        console.error("Weather error:", error);
+
+    } finally {
+
+        weatherButton.disabled = false;
+        weatherButton.textContent = "Check Weather →";
+
+    }
+}
+
+if (weatherButton) {
+    weatherButton.addEventListener("click", checkWeather);
+}
+
+const weatherArea = document.getElementById("weather-area");
+
+if (weatherArea) {
+    weatherArea.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            checkWeather();
+        }
+    });
+}
+
+// Load default area weather when dashboard opens
+document.addEventListener("DOMContentLoaded", function() {
+    checkWeather();
+});
